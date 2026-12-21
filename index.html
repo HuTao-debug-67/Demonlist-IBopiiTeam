@@ -13,33 +13,39 @@
     --verifier:#ffcc4d; --victor:#4dff88;
   }
   * { box-sizing:border-box; margin:0; padding:0; }
+
   body {
     font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
     color:var(--text); min-height:100vh; padding:20px;
-    background: linear-gradient(-45deg, #0a0a0f, #141428, #1a1a2e, #0f0f1a);
-    background-size: 400% 400%;
-    animation: bgShift 20s ease infinite;
+    background: linear-gradient(rgba(0,0,0,.65), rgba(0,0,0,.65)), url('bg.jpg') center/cover no-repeat fixed;
+    background-color: #0a0a0f;
     position: relative; overflow-x: hidden;
   }
-  @keyframes bgShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
   .particles { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; overflow:hidden; }
   .particle { position:absolute; border-radius:50%; background: rgba(255,204,77,0.6); box-shadow: 0 0 10px rgba(255,204,77,0.8); animation: float linear infinite; }
   @keyframes float { 0% { transform: translateY(100vh) scale(0); opacity:0; } 10% { opacity:1; } 90% { opacity:1; } 100% { transform: translateY(-10vh) scale(1); opacity:0; } }
+
   .container { max-width:1100px; margin:0 auto; position:relative; z-index:1; }
+
   header { text-align:center; margin-bottom:32px; padding:24px 0; position:relative; animation: fadeInDown .8s ease; }
   header::after { content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:80px; height:2px; background:linear-gradient(90deg,transparent,var(--accent),transparent); animation: lineGrow 1.2s ease; }
   @keyframes lineGrow { from { width:0; opacity:0; } to { width:80px; opacity:1; } }
+
   h1 { font-size:2.6rem; color:var(--accent); text-shadow:0 0 30px rgba(255,204,77,.4); margin-bottom:6px; letter-spacing:1px; animation: glowPulse 3s ease-in-out infinite; }
   @keyframes glowPulse { 0%, 100% { text-shadow:0 0 30px rgba(255,204,77,.4); } 50% { text-shadow:0 0 50px rgba(255,204,77,.8), 0 0 80px rgba(255,204,77,.3); } }
   .subtitle { color:var(--text-dim); font-size:.95rem; letter-spacing:2px; text-transform:uppercase; }
+
   .tabs { display:flex; gap:4px; margin-bottom:20px; border-bottom:1px solid var(--border); animation: fadeIn .8s ease .2s both; }
   .tab { padding:12px 22px; background:none; border:none; color:var(--text-dim); font-size:1rem; cursor:pointer; border-bottom:2px solid transparent; transition:all .2s; font-weight:500; position:relative; }
   .tab:hover { color:var(--text); }
   .tab.active { color:var(--accent); border-bottom-color:var(--accent); }
   .tab.active::after { content:''; position:absolute; bottom:-1px; left:0; right:0; height:2px; background:var(--accent); box-shadow:0 0 10px var(--accent); }
+
   .controls { margin-bottom:16px; animation: fadeIn .8s ease .3s both; }
   input[type="search"] { width:100%; padding:12px 18px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:.95rem; transition:all .2s; }
   input[type="search"]:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,204,77,.1); }
+
   .podium { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px; align-items:end; }
   .podium-card { position:relative; border-radius:16px; padding:24px 16px 20px; text-align:center; background:var(--bg-card); border:2px solid var(--border); transition:all .4s cubic-bezier(.2,.8,.2,1); overflow:hidden; animation: fadeInUp .7s ease both; }
   .podium-card:nth-child(1) { animation-delay:.1s; }
@@ -64,6 +70,12 @@
   .podium-card.rank1 .podium-rank-label { color:var(--gold); }
   .podium-card.rank2 .podium-rank-label { color:var(--silver); }
   .podium-card.rank3 .podium-rank-label { color:var(--bronze); }
+
+  .podium-avatar { width:64px; height:64px; border-radius:50%; object-fit:cover; border:2px solid var(--accent); margin:0 auto 8px; display:block; box-shadow:0 0 15px rgba(255,204,77,.4); }
+  .podium-card.rank1 .podium-avatar { border-color: var(--gold); box-shadow:0 0 20px rgba(255,215,0,.6); }
+  .podium-card.rank2 .podium-avatar { border-color: var(--silver); }
+  .podium-card.rank3 .podium-avatar { border-color: var(--bronze); }
+
   .podium-name { font-size:1.25rem; font-weight:700; margin-bottom:8px; cursor:pointer; color:var(--text); transition:color .2s; position:relative; z-index:2; }
   .podium-name:hover { color:var(--accent); }
   .podium-card.rank1 .podium-name { font-size:1.4rem; }
@@ -71,10 +83,12 @@
   .podium-card.rank1 .podium-points { font-size:1.8rem; }
   .podium-hardest { font-size:.78rem; color:var(--text-dim); margin-top:10px; line-height:1.4; position:relative; z-index:2; }
   .podium-hardest b { color:var(--verifier); font-weight:600; }
+
   .podium-ribbon { position:absolute; top:12px; right:-30px; width:100px; padding:3px 0; font-size:.62rem; font-weight:700; letter-spacing:.1em; transform:rotate(45deg); text-align:center; text-transform:uppercase; z-index:3; }
   .podium-card.rank1 .podium-ribbon { background:var(--gold); color:#3a2a00; }
   .podium-card.rank2 .podium-ribbon { background:var(--silver); color:#2a2a2a; }
   .podium-card.rank3 .podium-ribbon { background:var(--bronze); color:#2a1500; }
+
   .level-podium { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px; align-items:end; }
   .level-card { position:relative; border-radius:16px; padding:24px 16px 20px; text-align:center; background:var(--bg-card); border:2px solid var(--border); transition:all .4s cubic-bezier(.2,.8,.2,1); overflow:hidden; animation: fadeInUp .7s ease both; }
   .level-card:nth-child(1) { animation-delay:.1s; }
@@ -102,6 +116,7 @@
   .level-card.rank1 .level-ribbon { background:var(--gold); color:#3a2a00; }
   .level-card.rank2 .level-ribbon { background:var(--silver); color:#2a2a2a; }
   .level-card.rank3 .level-ribbon { background:var(--bronze); color:#2a1500; }
+
   table { width:100%; border-collapse:collapse; background:var(--bg-card); border-radius:14px; overflow:hidden; animation: fadeInUp .6s ease .4s both; }
   th { text-align:left; padding:14px 16px; font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim); background:var(--bg-hover); font-weight:600; border-bottom:1px solid var(--border); cursor:pointer; user-select:none; transition:color .2s; }
   th:hover { color:var(--accent); }
@@ -114,6 +129,9 @@
   .points { text-align:right; font-variant-numeric:tabular-nums; color:var(--accent); font-weight:600; }
   .status { text-align:center; padding:40px; color:var(--text-dim); }
   .error { padding:20px; background:rgba(255,80,80,.1); border:1px solid rgba(255,80,80,.3); border-radius:10px; color:#ff8080; margin:20px 0; }
+
+  .row-avatar { width:28px; height:28px; border-radius:50%; object-fit:cover; border:1px solid var(--border); vertical-align:middle; margin-right:8px; }
+
   .player-link { color:var(--text); text-decoration:none; cursor:pointer; font-weight:500; transition:color .2s; }
   .player-link:hover { color:var(--accent); text-decoration:underline; }
   .hardest-hint { display:block; font-size:.75rem; color:var(--text-dim); margin-top:2px; }
@@ -135,9 +153,11 @@
   .profile-stat-value { font-size:1.05rem; font-weight:600; color:var(--text); }
   .profile-stat-value.accent { color:var(--accent); }
   .verifier-cell { color:var(--text-dim); font-size:.9rem; }
+
   @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
   @keyframes fadeInDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
   @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
   @media (max-width:700px) {
     h1 { font-size:1.9rem; }
     .podium, .level-podium { grid-template-columns:1fr; }
@@ -212,7 +232,6 @@ async function loadCSV(url) {
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-// Автоматически находит ВСЕХ верифаеров уровня по «Прохождениям»
 function getVerifiers(levelName) {
   const list = [];
   for (const p of progressData) {
@@ -249,6 +268,7 @@ function renderPlayers() {
         <div class="podium-ribbon">${ribbons[i]}</div>
         <div class="podium-medal">${medals[i]}</div>
         <div class="podium-rank-label">${labels[i]}</div>
+        ${p.avatar ? `<img class="podium-avatar" src="${esc(p.avatar)}" alt="">` : ''}
         <div class="podium-name" data-player="${esc(p.name)}">${esc(p.name)}</div>
         <div class="podium-points">${p.points.toLocaleString('ru-RU')}</div>
         ${h ? `<div class="podium-hardest">Хардест: <b>${esc(h.name)}</b></div>` : ''}
@@ -261,7 +281,7 @@ function renderPlayers() {
   </tr></thead><tbody>${rest.map((p,i)=>{
     const r = i+4; const h = getHardest(p.name);
     return `<tr style="animation-delay:${0.4 + i*0.02}s"><td class="rank">${r}</td>
-    <td><span class="player-link" data-player="${esc(p.name)}">${esc(p.name)}</span>
+    <td>${p.avatar ? `<img class="row-avatar" src="${esc(p.avatar)}" alt="">` : ''}<span class="player-link" data-player="${esc(p.name)}">${esc(p.name)}</span>
         ${h ? `<span class="hardest-hint">Хардест: <b>${esc(h.name)}</b></span>` : ''}
     </td>
     <td class="points">${p.points.toLocaleString('ru-RU')}</td></tr>`;
@@ -301,106 +321,4 @@ function renderLevels() {
     return `<tr style="animation-delay:${0.4 + i*0.02}s">
     <td class="rank">${l.position}</td>
     <td>${esc(l.name)}</td>
-    <td class="points">${l.points.toLocaleString('ru-RU')}</td>
-    <td style="text-align:right;color:var(--text-dim)">${l.minPercent || '—'}</td>
-    <td class="verifier-cell">${esc(vt)}</td>
-  </tr>`;
-  }).join('')}</tbody></table>`;
-  return html;
-}
-
-function renderProfile(name) {
-  const player = playersData.find(p => p.name === name);
-  if (!player) return '<div class="status">Игрок не найден</div>';
-  const progs = progressData.filter(p => p.player === name);
-  const h = getHardest(name);
-  const verified = progs.filter(p => p.role === 'verifier').length;
-  const victored = progs.filter(p => p.role === 'victor').length;
-  return `
-    <button class="back-btn" id="backBtn">← Назад</button>
-    <div class="profile-header">
-      <div class="profile-name">${esc(player.name)}</div>
-      <div class="profile-points">${player.points.toLocaleString('ru-RU')} очков</div>
-    </div>
-    <div class="profile-stats">
-      <div class="profile-stat"><div class="profile-stat-label">Хардест</div><div class="profile-stat-value accent">${h ? esc(h.name) + ' (#'+h.position+')' : '—'}</div></div>
-      <div class="profile-stat"><div class="profile-stat-label">Верифаер</div><div class="profile-stat-value">${verified}</div></div>
-      <div class="profile-stat"><div class="profile-stat-label">Виктор</div><div class="profile-stat-value">${victored}</div></div>
-    </div>
-    <table><thead><tr><th>Уровень</th><th>Процент</th><th>Роль</th><th style="text-align:right">Очки</th></tr></thead>
-    <tbody>${progs.length ? progs.map((p,i)=>`<tr style="animation-delay:${0.1+i*0.03}s">
-      <td>${esc(p.level)}</td><td>${p.percent}%</td>
-      <td>${p.role ? `<span class="role ${p.role}">${p.role === 'verifier' ? 'верифаер' : 'виктор'}</span>` : '—'}</td>
-      <td class="points">${p.points.toLocaleString('ru-RU')}</td>
-    </tr>`).join('') : '<tr><td colspan="4" class="status">Нет прохождений</td></tr>'}</tbody></table>`;
-}
-
-function render() {
-  const c = document.getElementById('content');
-  if (profilePlayer) {
-    c.innerHTML = renderProfile(profilePlayer);
-    document.getElementById('backBtn').addEventListener('click', () => { profilePlayer = null; render(); });
-    return;
-  }
-  c.innerHTML = currentTab === 'players' ? renderPlayers() : renderLevels();
-  if (currentTab === 'players') {
-    document.querySelectorAll('th[data-sort]').forEach(th => {
-      th.addEventListener('click', () => {
-        const col = th.dataset.sort;
-        if (sortCol === col) sortDir *= -1;
-        else { sortCol = col; sortDir = col === 'points' ? -1 : 1; }
-        render();
-      });
-    });
-    document.querySelectorAll('.player-link, .podium-name').forEach(el => {
-      el.addEventListener('click', () => { profilePlayer = el.dataset.player; render(); });
-    });
-  }
-}
-
-async function init() {
-  const c = document.getElementById('content');
-  c.innerHTML = '<div class="status">Загрузка...</div>';
-  try {
-    const [pr, lr, gr] = await Promise.all([
-      loadCSV(PLAYERS_CSV_URL),
-      loadCSV(LEVELS_CSV_URL),
-      loadCSV(PROGRESS_CSV_URL)
-    ]);
-    playersData = pr.slice(1).filter(r => r[0] && r[0].trim())
-      .map(r => ({ name: r[0].trim(), points: parseFloat(String(r[1]).replace(',','.')) || 0 }));
-    levelsData = lr.slice(1).filter(r => r[1] && r[1].trim())
-      .map(r => ({
-        position: parseInt(r[0]) || 0,
-        name: r[1].trim(),
-        points: parseFloat(String(r[2]).replace(',','.')) || 0,
-        minPercent: r[3] ? String(r[3]).trim() : '',
-        verifier: r[4] ? String(r[4]).trim() : ''
-      }));
-    progressData = gr.slice(1).filter(r => r[0] && r[0].trim())
-      .map(r => {
-        const roleRaw = (r[5] || '').trim().toLowerCase();
-        let role = '';
-        if (roleRaw.includes('вер') || roleRaw === 'verifier' || roleRaw === 'verify') role = 'verifier';
-        else if (roleRaw.includes('вик') || roleRaw === 'victor') role = 'victor';
-        return { player: r[0].trim(), level: (r[1]||'').trim(), percent: r[2] ? String(r[2]).trim() : '', points: parseFloat(String(r[4]).replace(',','.')) || 0, role };
-      });
-    render();
-  } catch (e) {
-    c.innerHTML = `<div class="error">Не удалось загрузить данные: ${esc(e.message)}</div>`;
-  }
-}
-
-document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
-  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-  t.classList.add('active');
-  currentTab = t.dataset.tab;
-  profilePlayer = null;
-  render();
-}));
-document.getElementById('search').addEventListener('input', e => { searchQuery = e.target.value; render(); });
-
-init();
-</script>
-</body>
-</html>
+    <td class
