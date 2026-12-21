@@ -10,6 +10,7 @@
     --text:#e8e8f0; --text-dim:#8a8a9a;
     --accent:#ffcc4d; --border:#2a2a36;
     --gold:#ffd700; --silver:#c0c0c0; --bronze:#cd7f32;
+    --verifier:#ffcc4d; --victor:#4dff88;
   }
   * { box-sizing:border-box; margin:0; padding:0; }
   body {
@@ -56,10 +57,28 @@
     border:1px solid rgba(255,80,80,.3); border-radius:8px;
     color:#ff8080; margin:20px 0;
   }
+  .player-link { color:var(--text); text-decoration:none; cursor:pointer; }
+  .player-link:hover { color:var(--accent); text-decoration:underline; }
+  .role { font-size:.75rem; padding:2px 8px; border-radius:4px; font-weight:600; text-transform:uppercase; }
+  .role.verifier { background:rgba(255,204,77,.15); color:var(--verifier); }
+  .role.victor { background:rgba(77,255,136,.15); color:var(--victor); }
+  .back-btn {
+    background:var(--bg-card); border:1px solid var(--border); color:var(--text);
+    padding:8px 16px; border-radius:8px; cursor:pointer; margin-bottom:16px;
+    font-size:.9rem;
+  }
+  .back-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .profile-header {
+    background:var(--bg-card); border-radius:12px; padding:24px; margin-bottom:16px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .profile-name { font-size:1.6rem; color:var(--accent); font-weight:700; }
+  .profile-points { font-size:1.6rem; color:var(--accent); font-weight:700; }
   @media (max-width:600px) {
     h1 { font-size:1.7rem; }
     th, td { padding:10px 12px; font-size:.88rem; }
     .rank { width:45px; }
+    .profile-header { flex-direction:column; gap:8px; text-align:center; }
   }
 </style>
 </head>
@@ -80,17 +99,20 @@
 </div>
 
 <script>
-// ======
-const PLAYERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQrGH6y6hJjBvK_ltk70BRKXFBwsu1I3FC0pqdj5v7Xi9Y3Cn3N9ZvFg5d6IlqONe_6mT_Z4IHegl3b/pub?gid=564141232&single=true&output=csv';
-const LEVELS_CSV_URL  = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQrGH6y6hJjBvK_ltk70BRKXFBwsu1I3FC0pqdj5v7Xi9Y3Cn3N9ZvFg5d6IlqONe_6mT_Z4IHegl3b/pub?gid=0&single=true&output=csv';
+// === ВСТАВЬ СЮДА СВОИ ССЫЛКИ НА ОПУБЛИКОВАННЫЕ CSV ===
+https://docs.google.com/spreadsheets/d/e/2PACX-1vQrGH6y6hJjBvK_ltk70BRKXFBwsu1I3FC0pqdj5v7Xi9Y3Cn3N9ZvFg5d6IlqONe_6mT_Z4IHegl3b/pub?gid=564141232&single=true&output=csv';
+https://docs.google.com/spreadsheets/d/e/2PACX-1vQrGH6y6hJjBvK_ltk70BRKXFBwsu1I3FC0pqdj5v7Xi9Y3Cn3N9ZvFg5d6IlqONe_6mT_Z4IHegl3b/pub?gid=1359696783&single=true&output=csv';
+https://docs.google.com/spreadsheets/d/e/2PACX-1vQrGH6y6hJjBvK_ltk70BRKXFBwsu1I3FC0pqdj5v7Xi9Y3Cn3N9ZvFg5d6IlqONe_6mT_Z4IHegl3b/pub?gid=0&single=true&output=csv';
 // =====================================================
 
 let playersData = [];
 let levelsData = [];
+let progressData = [];
 let currentTab = 'players';
 let sortCol = 'points';
 let sortDir = -1;
 let searchQuery = '';
+let profilePlayer = null;
 
 function parseCSV(text) {
   const rows = []; let row = []; let field = ''; let inQ = false;
@@ -130,7 +152,8 @@ function renderPlayers() {
     <th data-sort="points" style="text-align:right">Очки</th>
   </tr></thead><tbody>${data.map((p,i)=>{
     const r = i+1, cls = r<=3?`top${r}`:'';
-    return `<tr><td class="rank ${cls}">${r}</td><td>${esc(p.name)}</td>
+    return `<tr><td class="rank ${cls}">${r}</td>
+    <td><span class="player-link" data-player="${esc(p.name)}">${esc(p.name)}</span></td>
     <td class="points">${p.points.toLocaleString('ru-RU')}</td></tr>`;
   }).join('')}</tbody></table>`;
 }
@@ -150,8 +173,38 @@ function renderLevels() {
   </tr>`).join('')}</tbody></table>`;
 }
 
+function renderProfile(name) {
+  const player = playersData.find(p => p.name === name);
+  if (!player) return '<div class="status">Игрок не найден</div>';
+  const progs = progressData.filter(p => p.player === name);
+  return `
+    <button class="back-btn" id="backBtn">← Назад</button>
+    <div class="profile-header">
+      <div class="profile-name">${esc(player.name)}</div>
+      <div class="profile-points">${player.points.toLocaleString('ru-RU')} очков</div>
+    </div>
+    <table><thead><tr>
+      <th>Уровень</th><th>Процент</th><th>Роль</th>
+      <th style="text-align:right">Очки</th>
+    </tr></thead><tbody>${progs.length ? progs.map(p=>`<tr>
+      <td>${esc(p.level)}</td>
+      <td>${p.percent}%</td>
+      <td>${p.role ? `<span class="role ${p.role}">${p.role === 'verifier' ? 'верифаер' : 'виктор'}</span>` : '—'}</td>
+      <td class="points">${p.points.toLocaleString('ru-RU')}</td>
+    </tr>`).join('') : '<tr><td colspan="4" class="status">Нет прохождений</td></tr>'}</tbody></table>
+  `;
+}
+
 function render() {
   const c = document.getElementById('content');
+  if (profilePlayer) {
+    c.innerHTML = renderProfile(profilePlayer);
+    document.getElementById('backBtn').addEventListener('click', () => {
+      profilePlayer = null;
+      render();
+    });
+    return;
+  }
   c.innerHTML = currentTab === 'players' ? renderPlayers() : renderLevels();
   if (currentTab === 'players') {
     document.querySelectorAll('th[data-sort]').forEach(th => {
@@ -162,6 +215,12 @@ function render() {
         render();
       });
     });
+    document.querySelectorAll('.player-link').forEach(el => {
+      el.addEventListener('click', () => {
+        profilePlayer = el.dataset.player;
+        render();
+      });
+    });
   }
 }
 
@@ -169,7 +228,11 @@ async function init() {
   const c = document.getElementById('content');
   c.innerHTML = '<div class="status">Загрузка...</div>';
   try {
-    const [pr, lr] = await Promise.all([loadCSV(PLAYERS_CSV_URL), loadCSV(LEVELS_CSV_URL)]);
+    const [pr, lr, gr] = await Promise.all([
+      loadCSV(PLAYERS_CSV_URL),
+      loadCSV(LEVELS_CSV_URL),
+      loadCSV(PROGRESS_CSV_URL)
+    ]);
     playersData = pr.slice(1).filter(r => r[0] && r[0].trim())
       .map(r => ({ name: r[0].trim(), points: parseFloat(String(r[1]).replace(',','.')) || 0 }));
     levelsData = lr.slice(1).filter(r => r[1] && r[1].trim())
@@ -179,10 +242,24 @@ async function init() {
         points: parseFloat(String(r[2]).replace(',','.')) || 0,
         minPercent: r[3] ? String(r[3]).trim() : ''
       }));
+    progressData = gr.slice(1).filter(r => r[0] && r[0].trim())
+      .map(r => {
+        const roleRaw = (r[5] || '').trim().toLowerCase();
+        let role = '';
+        if (roleRaw.includes('вер') || roleRaw === 'verifier' || roleRaw === 'verify') role = 'verifier';
+        else if (roleRaw.includes('вик') || roleRaw === 'victor' || roleRaw === 'victor') role = 'victor';
+        return {
+          player: r[0].trim(),
+          level: (r[1] || '').trim(),
+          percent: r[2] ? String(r[2]).trim() : '',
+          points: parseFloat(String(r[4]).replace(',','.')) || 0,
+          role
+        };
+      });
     render();
   } catch (e) {
     c.innerHTML = `<div class="error">Не удалось загрузить данные: ${esc(e.message)}<br><br>
-      Проверь, что ссылки на CSV вставлены правильно и обе вкладки опубликованы.</div>`;
+      Проверь, что ссылки на CSV вставлены правильно и все три вкладки опубликованы.</div>`;
   }
 }
 
@@ -190,6 +267,7 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
   document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
   t.classList.add('active');
   currentTab = t.dataset.tab;
+  profilePlayer = null;
   render();
 }));
 document.getElementById('search').addEventListener('input', e => {
