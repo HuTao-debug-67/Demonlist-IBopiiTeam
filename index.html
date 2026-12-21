@@ -319,12 +319,11 @@ function getVerifiers(levelName) {
   return list;
 }
 
-// Хардест: только 100% и зачтённые лист-проценты
+// Хардест — только 100%
 function getHardest(playerName) {
   const progs = progressData.filter(p =>
     p.player === playerName &&
-    p.percent !== '' &&
-    (p.type === '100%' || p.type === 'Лист-процент')
+    String(p.percent).trim() === '100'
   );
   if (!progs.length) return null;
   let best = null;
@@ -334,6 +333,36 @@ function getHardest(playerName) {
     if (!best || lvl.position < best.position) best = lvl;
   }
   return best;
+}
+
+// Проверка зачёта лист-процента по minPercent из «Уровней» (ИЛИ)
+function isListPercentValid(percent, levelName) {
+  const lvl = levelsData.find(l => norm(l.name) === norm(levelName));
+  if (!lvl || !lvl.minPercent) return false;
+  const p = parseFloat(String(percent).replace(',','.'));
+  if (isNaN(p)) return false;
+  const raw = String(lvl.minPercent).trim();
+  // Диапазон вида 35-100
+  const rangeMatch = raw.match(/(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)/);
+  if (rangeMatch) {
+    const lo = parseFloat(rangeMatch[1].replace(',','.'));
+    const hi = parseFloat(rangeMatch[2].replace(',','.'));
+    if (p >= lo && p <= hi) return true;
+  }
+  // Просто число вида 65
+  const numMatch = raw.match(/\d+(?:[.,]\d+)?/);
+  if (numMatch) {
+    const min = parseFloat(numMatch[0].replace(',','.'));
+    if (p >= min) return true;
+  }
+  return false;
+}
+
+// Определяет тип прохождения: 100% / Лист-Процент / Не зачёт
+function getType(p) {
+  if (String(p.percent).trim() === '100') return '100%';
+  if (isListPercentValid(p.percent, p.level)) return 'Лист-Процент';
+  return 'Не зачёт';
 }
 
 function getAvatar(playerName) {
@@ -453,12 +482,12 @@ function renderLevelProfile(name) {
 
     <div class="completions-title">Прохождения (${progs.length})</div>
     <table><thead><tr>
-      <th>Игрок</th><th>Процент</th><th style="text-align:center">Роль</th>
+      <th>Игрок</th><th>Процент</th><th style="text-align:center">Тип</th>
       <th style="text-align:right">Очки</th>
     </tr></thead><tbody>${progs.length ? progs.map((p,i)=>`<tr style="animation-delay:${0.1+i*0.03}s">
       <td>${getAvatar(p.player) ? `<img class="row-avatar" src="${esc(getAvatar(p.player))}" alt="">` : ''}<span class="player-link" data-player="${esc(p.player)}">${esc(p.player)}</span></td>
       <td>${p.percent}%</td>
-      <td class="completion-role">${p.role ? `<span class="role ${p.role}">${p.role === 'verifier' ? 'верифаер' : 'виктор'}</span>` : '—'}</td>
+      <td class="completion-role"><span class="role ${getType(p)==='100%'?'verifier':getType(p)==='Лист-Процент'?'victor':''}">${esc(getType(p))}</span></td>
       <td class="completion-points">${p.points.toLocaleString('ru-RU')}</td>
     </tr>`).join('') : '<tr><td colspan="4" class="status">Нет прохождений</td></tr>'}</tbody></table>
   `;
@@ -565,7 +594,6 @@ async function init() {
           player: r[0].trim(),
           level: (r[1]||'').trim(),
           percent: r[2] ? String(r[2]).trim() : '',
-          type: r[3] ? String(r[3]).trim() : '',
           points: parseFloat(String(r[4]).replace(',','.')) || 0,
           role
         };
