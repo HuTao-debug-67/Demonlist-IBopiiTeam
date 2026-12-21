@@ -319,8 +319,13 @@ function getVerifiers(levelName) {
   return list;
 }
 
+// Хардест: только 100% и зачтённые лист-проценты
 function getHardest(playerName) {
-  const progs = progressData.filter(p => p.player === playerName && p.percent !== '');
+  const progs = progressData.filter(p =>
+    p.player === playerName &&
+    p.percent !== '' &&
+    (p.type === '100%' || p.type === 'Лист-процент')
+  );
   if (!progs.length) return null;
   let best = null;
   for (const p of progs) {
@@ -556,7 +561,14 @@ async function init() {
         let role = '';
         if (roleRaw.includes('вер') || roleRaw === 'verifier' || roleRaw === 'verify') role = 'verifier';
         else if (roleRaw.includes('вик') || roleRaw === 'victor') role = 'victor';
-        return { player: r[0].trim(), level: (r[1]||'').trim(), percent: r[2] ? String(r[2]).trim() : '', points: parseFloat(String(r[4]).replace(',','.')) || 0, role };
+        return {
+          player: r[0].trim(),
+          level: (r[1]||'').trim(),
+          percent: r[2] ? String(r[2]).trim() : '',
+          type: r[3] ? String(r[3]).trim() : '',
+          points: parseFloat(String(r[4]).replace(',','.')) || 0,
+          role
+        };
       });
     render();
   } catch (e) {
