@@ -321,4 +321,110 @@ function renderLevels() {
     return `<tr style="animation-delay:${0.4 + i*0.02}s">
     <td class="rank">${l.position}</td>
     <td>${esc(l.name)}</td>
-    <td class
+    <td class="points">${l.points.toLocaleString('ru-RU')}</td>
+    <td style="text-align:right;color:var(--text-dim)">${l.minPercent || '—'}</td>
+    <td class="verifier-cell">${esc(vt)}</td>
+  </tr>`;
+  }).join('')}</tbody></table>`;
+  return html;
+}
+
+function renderProfile(name) {
+  const player = playersData.find(p => p.name === name);
+  if (!player) return '<div class="status">Игрок не найден</div>';
+  const progs = progressData.filter(p => p.player === name);
+  const h = getHardest(name);
+  const verified = progs.filter(p => p.role === 'verifier').length;
+  const victored = progs.filter(p => p.role === 'victor').length;
+  return `
+    <button class="back-btn" id="backBtn">← Назад</button>
+    <div class="profile-header">
+      <div class="profile-name">${esc(player.name)}</div>
+      <div class="profile-points">${player.points.toLocaleString('ru-RU')} очков</div>
+    </div>
+    <div class="profile-stats">
+      <div class="profile-stat"><div class="profile-stat-label">Хардест</div><div class="profile-stat-value accent">${h ? esc(h.name) + ' (#'+h.position+')' : '—'}</div></div>
+      <div class="profile-stat"><div class="profile-stat-label">Верифаер</div><div class="profile-stat-value">${verified}</div></div>
+      <div class="profile-stat"><div class="profile-stat-label">Виктор</div><div class="profile-stat-value">${victored}</div></div>
+    </div>
+    <table><thead><tr><th>Уровень</th><th>Процент</th><th>Роль</th><th style="text-align:right">Очки</th></tr></thead>
+    <tbody>${progs.length ? progs.map((p,i)=>`<tr style="animation-delay:${0.1+i*0.03}s">
+      <td>${esc(p.level)}</td><td>${p.percent}%</td>
+      <td>${p.role ? `<span class="role ${p.role}">${p.role === 'verifier' ? 'верифаер' : 'виктор'}</span>` : '—'}</td>
+      <td class="points">${p.points.toLocaleString('ru-RU')}</td>
+    </tr>`).join('') : '<tr><td colspan="4" class="status">Нет прохождений</td></tr>'}</tbody></table>`;
+}
+
+function render() {
+  const c = document.getElementById('content');
+  if (profilePlayer) {
+    c.innerHTML = renderProfile(profilePlayer);
+    document.getElementById('backBtn').addEventListener('click', () => { profilePlayer = null; render(); });
+    return;
+  }
+  c.innerHTML = currentTab === 'players' ? renderPlayers() : renderLevels();
+  if (currentTab === 'players') {
+    document.querySelectorAll('th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const col = th.dataset.sort;
+        if (sortCol === col) sortDir *= -1;
+        else { sortCol = col; sortDir = col === 'points' ? -1 : 1; }
+        render();
+      });
+    });
+    document.querySelectorAll('.player-link, .podium-name').forEach(el => {
+      el.addEventListener('click', () => { profilePlayer = el.dataset.player; render(); });
+    });
+  }
+}
+
+async function init() {
+  const c = document.getElementById('content');
+  c.innerHTML = '<div class="status">Загрузка...</div>';
+  try {
+    const [pr, lr, gr] = await Promise.all([
+      loadCSV(PLAYERS_CSV_URL),
+      loadCSV(LEVELS_CSV_URL),
+      loadCSV(PROGRESS_CSV_URL)
+    ]);
+    playersData = pr.slice(1).filter(r => r[0] && r[0].trim())
+      .map(r => ({
+        name: r[0].trim(),
+        points: parseFloat(String(r[1]).replace(',','.')) || 0,
+        avatar: r[4] ? String(r[4]).trim() : ''
+      }));
+    levelsData = lr.slice(1).filter(r => r[1] && r[1].trim())
+      .map(r => ({
+        position: parseInt(r[0]) || 0,
+        name: r[1].trim(),
+        points: parseFloat(String(r[2]).replace(',','.')) || 0,
+        minPercent: r[3] ? String(r[3]).trim() : '',
+        verifier: r[4] ? String(r[4]).trim() : ''
+      }));
+    progressData = gr.slice(1).filter(r => r[0] && r[0].trim())
+      .map(r => {
+        const roleRaw = (r[5] || '').trim().toLowerCase();
+        let role = '';
+        if (roleRaw.includes('вер') || roleRaw === 'verifier' || roleRaw === 'verify') role = 'verifier';
+        else if (roleRaw.includes('вик') || roleRaw === 'victor') role = 'victor';
+        return { player: r[0].trim(), level: (r[1]||'').trim(), percent: r[2] ? String(r[2]).trim() : '', points: parseFloat(String(r[4]).replace(',','.')) || 0, role };
+      });
+    render();
+  } catch (e) {
+    c.innerHTML = `<div class="error">Не удалось загрузить данные: ${esc(e.message)}</div>`;
+  }
+}
+
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  currentTab = t.dataset.tab;
+  profilePlayer = null;
+  render();
+}));
+document.getElementById('search').addEventListener('input', e => { searchQuery = e.target.value; render(); });
+
+init();
+</script>
+</body>
+</html>
