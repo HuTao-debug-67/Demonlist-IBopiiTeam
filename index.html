@@ -9,9 +9,7 @@
     --bg:#0a0a0f; --bg-card:#14141c; --bg-hover:#1e1e2a;
     --text:#e8e8f0; --text-dim:#7a7a8a;
     --accent:#ffcc4d; --border:#23232f;
-    --gold:#ffd700; --gold-dark:#b8860b;
-    --silver:#c0c0c0; --silver-dark:#8a8a8a;
-    --bronze:#cd7f32; --bronze-dark:#8b4513;
+    --gold:#ffd700; --silver:#c0c0c0; --bronze:#cd7f32;
     --verifier:#ffcc4d; --victor:#4dff88;
   }
   * { box-sizing:border-box; margin:0; padding:0; }
@@ -86,9 +84,8 @@
   }
   input[type="search"]:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,204,77,.1); }
 
-  /* === ШИКАРНЫЕ КАРТОЧКИ ТОП-3 === */
+  /* === ТОП-3 КАРТОЧКИ (ИГРОКИ) === */
   .podium { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px; align-items:end; }
-
   .podium-card {
     position:relative; border-radius:16px; padding:24px 16px 20px; text-align:center;
     background:var(--bg-card); border:2px solid var(--border);
@@ -98,13 +95,7 @@
   .podium-card:nth-child(1) { animation-delay:.1s; }
   .podium-card:nth-child(2) { animation-delay:.25s; }
   .podium-card:nth-child(3) { animation-delay:.4s; }
-
-  .podium-card:hover {
-    transform:translateY(-8px) scale(1.04);
-    z-index:10;
-  }
-
-  /* Блик-шайн */
+  .podium-card:hover { transform:translateY(-8px) scale(1.04); z-index:10; }
   .podium-card::after {
     content:''; position:absolute; top:0; left:-100%; width:60%; height:100%;
     background:linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent);
@@ -115,8 +106,6 @@
     0%, 70% { left:-100%; }
     100% { left:200%; }
   }
-
-  /* Золото (1 место) */
   .podium-card.rank1 {
     background:linear-gradient(160deg, #2a2410 0%, #1a1608 50%, #2a2410 100%);
     border-color: var(--gold);
@@ -130,8 +119,6 @@
     50% { box-shadow: 0 0 50px rgba(255,215,0,.5), inset 0 0 60px rgba(255,215,0,.15); }
   }
   .podium-card.rank1 .podium-medal { filter: drop-shadow(0 0 10px rgba(255,215,0,.9)); }
-
-  /* Серебро (2 место) */
   .podium-card.rank2 {
     background:linear-gradient(160deg, #23232e 0%, #16161e 50%, #23232e 100%);
     border-color: var(--silver);
@@ -143,8 +130,6 @@
     0%, 100% { box-shadow: 0 0 25px rgba(192,192,192,.2), inset 0 0 30px rgba(192,192,192,.06); }
     50% { box-shadow: 0 0 40px rgba(192,192,192,.4), inset 0 0 45px rgba(192,192,192,.12); }
   }
-
-  /* Бронза (3 место) */
   .podium-card.rank3 {
     background:linear-gradient(160deg, #2a1d12 0%, #1a120a 50%, #2a1d12 100%);
     border-color: var(--bronze);
@@ -156,7 +141,6 @@
     0%, 100% { box-shadow: 0 0 25px rgba(205,127,50,.2), inset 0 0 30px rgba(205,127,50,.06); }
     50% { box-shadow: 0 0 40px rgba(205,127,50,.4), inset 0 0 45px rgba(205,127,50,.12); }
   }
-
   .podium-medal {
     font-size:2.2rem; margin-bottom:4px; display:inline-block;
     animation: medalFloat 3s ease-in-out infinite;
@@ -172,28 +156,23 @@
   .podium-card.rank1 .podium-rank-label { color:var(--gold); }
   .podium-card.rank2 .podium-rank-label { color:var(--silver); }
   .podium-card.rank3 .podium-rank-label { color:var(--bronze); }
-
   .podium-name {
     font-size:1.25rem; font-weight:700; margin-bottom:8px; cursor:pointer;
     color:var(--text); transition:color .2s; position:relative; z-index:2;
   }
   .podium-name:hover { color:var(--accent); }
   .podium-card.rank1 .podium-name { font-size:1.4rem; }
-
   .podium-points {
     font-size:1.5rem; font-weight:800; color:var(--accent);
     font-variant-numeric:tabular-nums; position:relative; z-index:2;
     text-shadow:0 0 15px rgba(255,204,77,.4);
   }
   .podium-card.rank1 .podium-points { font-size:1.8rem; }
-
   .podium-hardest {
     font-size:.78rem; color:var(--text-dim); margin-top:10px;
     line-height:1.4; position:relative; z-index:2;
   }
   .podium-hardest b { color:var(--verifier); font-weight:600; }
-
-  /* Ленты-ордена для топ-3 */
   .podium-ribbon {
     position:absolute; top:12px; right:-30px; width:100px;
     padding:3px 0; font-size:.62rem; font-weight:700; letter-spacing:.1em;
@@ -204,7 +183,86 @@
   .podium-card.rank2 .podium-ribbon { background:var(--silver); color:#2a2a2a; }
   .podium-card.rank3 .podium-ribbon { background:var(--bronze); color:#2a1500; }
 
-  /* Обычная таблица */
+  /* === ТОП-3 КАРТОЧКИ УРОВНЕЙ === */
+  .level-podium { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px; align-items:end; }
+  .level-card {
+    position:relative; border-radius:16px; padding:24px 16px 20px; text-align:center;
+    background:var(--bg-card); border:2px solid var(--border);
+    transition:all .4s cubic-bezier(.2,.8,.2,1); overflow:hidden;
+    animation: fadeInUp .7s ease both;
+  }
+  .level-card:nth-child(1) { animation-delay:.1s; }
+  .level-card:nth-child(2) { animation-delay:.25s; }
+  .level-card:nth-child(3) { animation-delay:.4s; }
+  .level-card:hover { transform:translateY(-8px) scale(1.04); z-index:10; }
+  .level-card::after {
+    content:''; position:absolute; top:0; left:-100%; width:60%; height:100%;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent);
+    transform:skewX(-20deg);
+    animation: shine 4s ease-in-out infinite;
+  }
+  .level-card.rank1 {
+    background:linear-gradient(160deg, #2a2410 0%, #1a1608 50%, #2a2410 100%);
+    border-color: var(--gold);
+    box-shadow: 0 0 30px rgba(255,215,0,.25), inset 0 0 40px rgba(255,215,0,.08);
+    animation: fadeInUp .7s ease .1s both, goldPulse 2.5s ease-in-out infinite 1s;
+    transform: scale(1.06);
+  }
+  .level-card.rank1:hover { transform: scale(1.1) translateY(-8px); }
+  .level-card.rank2 {
+    background:linear-gradient(160deg, #23232e 0%, #16161e 50%, #23232e 100%);
+    border-color: var(--silver);
+    box-shadow: 0 0 25px rgba(192,192,192,.2), inset 0 0 30px rgba(192,192,192,.06);
+    animation: fadeInUp .7s ease .25s both, silverPulse 2.5s ease-in-out infinite 1.2s;
+  }
+  .level-card.rank3 {
+    background:linear-gradient(160deg, #2a1d12 0%, #1a120a 50%, #2a1d12 100%);
+    border-color: var(--bronze);
+    box-shadow: 0 0 25px rgba(205,127,50,.2), inset 0 0 30px rgba(205,127,50,.06);
+    animation: fadeInUp .7s ease .4s both, bronzePulse 2.5s ease-in-out infinite 1.4s;
+  }
+  .level-medal {
+    font-size:2.2rem; margin-bottom:4px; display:inline-block;
+    animation: medalFloat 3s ease-in-out infinite;
+  }
+  .level-rank-label {
+    font-size:.7rem; letter-spacing:.15em; text-transform:uppercase;
+    font-weight:700; margin-bottom:8px;
+  }
+  .level-card.rank1 .level-rank-label { color:var(--gold); }
+  .level-card.rank2 .level-rank-label { color:var(--silver); }
+  .level-card.rank3 .level-rank-label { color:var(--bronze); }
+  .level-name {
+    font-size:1.25rem; font-weight:700; margin-bottom:8px;
+    color:var(--text); position:relative; z-index:2;
+  }
+  .level-card.rank1 .level-name { font-size:1.4rem; }
+  .level-points {
+    font-size:1.5rem; font-weight:800; color:var(--accent);
+    font-variant-numeric:tabular-nums; position:relative; z-index:2;
+    text-shadow:0 0 15px rgba(255,204,77,.4);
+  }
+  .level-card.rank1 .level-points { font-size:1.8rem; }
+  .level-verifier {
+    font-size:.78rem; color:var(--text-dim); margin-top:10px;
+    line-height:1.4; position:relative; z-index:2;
+  }
+  .level-verifier b { color:var(--verifier); font-weight:600; }
+  .level-minpercent {
+    font-size:.72rem; color:var(--text-dim); margin-top:4px;
+    position:relative; z-index:2;
+  }
+  .level-ribbon {
+    position:absolute; top:12px; right:-30px; width:100px;
+    padding:3px 0; font-size:.62rem; font-weight:700; letter-spacing:.1em;
+    transform:rotate(45deg); text-align:center; text-transform:uppercase;
+    z-index:3;
+  }
+  .level-card.rank1 .level-ribbon { background:var(--gold); color:#3a2a00; }
+  .level-card.rank2 .level-ribbon { background:var(--silver); color:#2a2a2a; }
+  .level-card.rank3 .level-ribbon { background:var(--bronze); color:#2a1500; }
+
+  /* === ТАБЛИЦА === */
   table { width:100%; border-collapse:collapse; background:var(--bg-card); border-radius:14px; overflow:hidden; animation: fadeInUp .6s ease .4s both; }
   th {
     text-align:left; padding:14px 16px; font-size:.78rem; text-transform:uppercase;
@@ -261,9 +319,9 @@
 
   @media (max-width:700px) {
     h1 { font-size:1.9rem; }
-    .podium { grid-template-columns:1fr; }
-    .podium-card.rank1 { transform:scale(1); }
-    .podium-card.rank1:hover { transform:scale(1.02) translateY(-4px); }
+    .podium, .level-podium { grid-template-columns:1fr; }
+    .podium-card.rank1, .level-card.rank1 { transform:scale(1); }
+    .podium-card.rank1:hover, .level-card.rank1:hover { transform:scale(1.02) translateY(-4px); }
     th, td { padding:10px 12px; font-size:.88rem; }
     .rank { width:45px; }
     .profile-header { flex-direction:column; gap:8px; text-align:center; }
@@ -390,18 +448,42 @@ function renderPlayers() {
 function renderLevels() {
   let data = levelsData.filter(l => !searchQuery || l.name.toLowerCase().includes(searchQuery.toLowerCase()));
   if (!data.length) return '<div class="status">Нет данных</div>';
-  return `<table><thead><tr>
+
+  const podium = data.slice(0, 3);
+  const rest = data.slice(3);
+  const medals = ['👑', '🥈', '🥉'];
+  const labels = ['1 место', '2 место', '3 место'];
+  const ribbons = ['LEGEND', 'ELITE', 'MASTER'];
+
+  let html = '';
+  if (!searchQuery) {
+    html += '<div class="level-podium">' + podium.map((l, i) => {
+      return `<div class="level-card rank${i+1}">
+        <div class="level-ribbon">${ribbons[i]}</div>
+        <div class="level-medal">${medals[i]}</div>
+        <div class="level-rank-label">${labels[i]}</div>
+        <div class="level-name">${esc(l.name)}</div>
+        <div class="level-points">${l.points.toLocaleString('ru-RU')}</div>
+        ${l.verifier ? `<div class="level-verifier">Верифаер: <b>${esc(l.verifier)}</b></div>` : ''}
+        ${l.minPercent ? `<div class="level-minpercent">Мин. %: ${esc(l.minPercent)}</div>` : ''}
+      </div>`;
+    }).join('') + '</div>';
+  }
+
+  html += `<table><thead><tr>
     <th>#</th><th>Уровень</th>
     <th style="text-align:right">Очки за 100%</th>
     <th style="text-align:right">Мин. %</th>
     <th>Верифаер</th>
-  </tr></thead><tbody>${data.map((l,i)=>`<tr style="animation-delay:${i*0.02}s">
+  </tr></thead><tbody>${rest.map((l,i)=>`<tr style="animation-delay:${0.4 + i*0.02}s">
     <td class="rank">${l.position}</td>
     <td>${esc(l.name)}</td>
     <td class="points">${l.points.toLocaleString('ru-RU')}</td>
     <td style="text-align:right;color:var(--text-dim)">${l.minPercent || '—'}</td>
     <td class="verifier-cell">${esc(l.verifier || '—')}</td>
   </tr>`).join('')}</tbody></table>`;
+
+  return html;
 }
 
 function renderProfile(name) {
@@ -414,100 +496,4 @@ function renderProfile(name) {
   return `
     <button class="back-btn" id="backBtn">← Назад</button>
     <div class="profile-header">
-      <div class="profile-name">${esc(player.name)}</div>
-      <div class="profile-points">${player.points.toLocaleString('ru-RU')} очков</div>
-    </div>
-    <div class="profile-stats">
-      <div class="profile-stat">
-        <div class="profile-stat-label">Хардест</div>
-        <div class="profile-stat-value accent">${h ? esc(h.name) + ' (#'+h.position+')' : '—'}</div>
-      </div>
-      <div class="profile-stat">
-        <div class="profile-stat-label">Верифаер</div>
-        <div class="profile-stat-value">${verified}</div>
-      </div>
-      <div class="profile-stat">
-        <div class="profile-stat-label">Виктор</div>
-        <div class="profile-stat-value">${victored}</div>
-      </div>
-    </div>
-    <table><thead><tr>
-      <th>Уровень</th><th>Процент</th><th>Роль</th>
-      <th style="text-align:right">Очки</th>
-    </tr></thead><tbody>${progs.length ? progs.map((p,i)=>`<tr style="animation-delay:${0.1+i*0.03}s">
-      <td>${esc(p.level)}</td>
-      <td>${p.percent}%</td>
-      <td>${p.role ? `<span class="role ${p.role}">${p.role === 'verifier' ? 'верифаер' : 'виктор'}</span>` : '—'}</td>
-      <td class="points">${p.points.toLocaleString('ru-RU')}</td>
-    </tr>`).join('') : '<tr><td colspan="4" class="status">Нет прохождений</td></tr>'}</tbody></table>`;
-}
-
-function render() {
-  const c = document.getElementById('content');
-  if (profilePlayer) {
-    c.innerHTML = renderProfile(profilePlayer);
-    document.getElementById('backBtn').addEventListener('click', () => { profilePlayer = null; render(); });
-    return;
-  }
-  c.innerHTML = currentTab === 'players' ? renderPlayers() : renderLevels();
-  if (currentTab === 'players') {
-    document.querySelectorAll('th[data-sort]').forEach(th => {
-      th.addEventListener('click', () => {
-        const col = th.dataset.sort;
-        if (sortCol === col) sortDir *= -1;
-        else { sortCol = col; sortDir = col === 'points' ? -1 : 1; }
-        render();
-      });
-    });
-    document.querySelectorAll('.player-link, .podium-name').forEach(el => {
-      el.addEventListener('click', () => { profilePlayer = el.dataset.player; render(); });
-    });
-  }
-}
-
-async function init() {
-  const c = document.getElementById('content');
-  c.innerHTML = '<div class="status">Загрузка...</div>';
-  try {
-    const [pr, lr, gr] = await Promise.all([
-      loadCSV(PLAYERS_CSV_URL),
-      loadCSV(LEVELS_CSV_URL),
-      loadCSV(PROGRESS_CSV_URL)
-    ]);
-    playersData = pr.slice(1).filter(r => r[0] && r[0].trim())
-      .map(r => ({ name: r[0].trim(), points: parseFloat(String(r[1]).replace(',','.')) || 0 }));
-    levelsData = lr.slice(1).filter(r => r[1] && r[1].trim())
-      .map(r => ({
-        position: parseInt(r[0]) || 0,
-        name: r[1].trim(),
-        points: parseFloat(String(r[2]).replace(',','.')) || 0,
-        minPercent: r[3] ? String(r[3]).trim() : '',
-        verifier: r[4] ? String(r[4]).trim() : ''
-      }));
-    progressData = gr.slice(1).filter(r => r[0] && r[0].trim())
-      .map(r => {
-        const roleRaw = (r[5] || '').trim().toLowerCase();
-        let role = '';
-        if (roleRaw.includes('вер') || roleRaw === 'verifier' || roleRaw === 'verify') role = 'verifier';
-        else if (roleRaw.includes('вик') || roleRaw === 'victor') role = 'victor';
-        return { player: r[0].trim(), level: (r[1]||'').trim(), percent: r[2] ? String(r[2]).trim() : '', points: parseFloat(String(r[4]).replace(',','.')) || 0, role };
-      });
-    render();
-  } catch (e) {
-    c.innerHTML = `<div class="error">Не удалось загрузить данные: ${esc(e.message)}</div>`;
-  }
-}
-
-document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
-  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-  t.classList.add('active');
-  currentTab = t.dataset.tab;
-  profilePlayer = null;
-  render();
-}));
-document.getElementById('search').addEventListener('input', e => { searchQuery = e.target.value; render(); });
-
-init();
-</script>
-</body>
-</html>
+      <div class="profile
