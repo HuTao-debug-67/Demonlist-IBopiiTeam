@@ -6,30 +6,81 @@
 <title>Demonlist Leaderboard</title>
 <style>
   :root {
-    --bg:#0d0d12; --bg-card:#18181f; --bg-hover:#22222c;
-    --text:#e8e8f0; --text-dim:#8a8a9a;
-    --accent:#ffcc4d; --border:#2a2a36;
+    --bg:#0a0a0f; --bg-card:#14141c; --bg-hover:#1e1e2a;
+    --text:#e8e8f0; --text-dim:#7a7a8a;
+    --accent:#ffcc4d; --border:#23232f;
     --gold:#ffd700; --silver:#c0c0c0; --bronze:#cd7f32;
     --verifier:#ffcc4d; --victor:#4dff88;
+    --grad1:#1a1a2e; --grad2:#16213e;
   }
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:20px; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:linear-gradient(135deg,var(--grad1) 0%, var(--bg) 50%, var(--grad2) 100%);
+    background-attachment:fixed;
+    color:var(--text); min-height:100vh; padding:20px;
+  }
   .container { max-width:1100px; margin:0 auto; }
-  header { text-align:center; margin-bottom:32px; padding:24px 0; }
-  h1 { font-size:2.4rem; color:var(--accent); text-shadow:0 0 20px rgba(255,204,77,.3); margin-bottom:6px; }
-  .subtitle { color:var(--text-dim); font-size:.95rem; }
+  header { text-align:center; margin-bottom:32px; padding:24px 0; position:relative; }
+  header::after {
+    content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+    width:80px; height:2px; background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  }
+  h1 {
+    font-size:2.6rem; color:var(--accent);
+    text-shadow:0 0 30px rgba(255,204,77,.4);
+    margin-bottom:6px; letter-spacing:1px;
+  }
+  .subtitle { color:var(--text-dim); font-size:.95rem; letter-spacing:2px; text-transform:uppercase; }
   .tabs { display:flex; gap:4px; margin-bottom:20px; border-bottom:1px solid var(--border); }
-  .tab { padding:12px 22px; background:none; border:none; color:var(--text-dim); font-size:1rem; cursor:pointer; border-bottom:2px solid transparent; transition:all .2s; font-weight:500; }
+  .tab {
+    padding:12px 22px; background:none; border:none; color:var(--text-dim);
+    font-size:1rem; cursor:pointer; border-bottom:2px solid transparent;
+    transition:all .2s; font-weight:500; position:relative;
+  }
   .tab:hover { color:var(--text); }
   .tab.active { color:var(--accent); border-bottom-color:var(--accent); }
   .controls { margin-bottom:16px; }
-  input[type="search"] { width:100%; padding:10px 16px; background:var(--bg-card); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:.95rem; }
-  input[type="search"]:focus { outline:none; border-color:var(--accent); }
-  table { width:100%; border-collapse:collapse; background:var(--bg-card); border-radius:12px; overflow:hidden; }
-  th { text-align:left; padding:14px 16px; font-size:.8rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim); background:var(--bg-hover); font-weight:600; border-bottom:1px solid var(--border); cursor:pointer; user-select:none; }
+  input[type="search"] {
+    width:100%; padding:12px 18px; background:var(--bg-card);
+    border:1px solid var(--border); border-radius:10px;
+    color:var(--text); font-size:.95rem; transition:all .2s;
+  }
+  input[type="search"]:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,204,77,.1); }
+
+  /* Top-3 cards */
+  .podium { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:24px; }
+  .podium-card {
+    background:var(--bg-card); border-radius:14px; padding:20px 16px; text-align:center;
+    border:1px solid var(--border); transition:all .3s; position:relative; overflow:hidden;
+  }
+  .podium-card:hover { transform:translateY(-4px); border-color:var(--accent); }
+  .podium-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  }
+  .podium-card.rank1::before { background:linear-gradient(90deg,var(--gold),#fff,var(--gold)); }
+  .podium-card.rank2::before { background:linear-gradient(90deg,var(--silver),#fff,var(--silver)); }
+  .podium-card.rank3::before { background:linear-gradient(90deg,var(--bronze),#fff,var(--bronze)); }
+  .podium-rank { font-size:1.1rem; font-weight:700; margin-bottom:6px; }
+  .podium-card.rank1 .podium-rank { color:var(--gold); }
+  .podium-card.rank2 .podium-rank { color:var(--silver); }
+  .podium-card.rank3 .podium-rank { color:var(--bronze); }
+  .podium-name { font-size:1.1rem; font-weight:600; margin-bottom:6px; cursor:pointer; color:var(--text); }
+  .podium-name:hover { color:var(--accent); }
+  .podium-points { font-size:1.3rem; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .podium-hardest { font-size:.75rem; color:var(--text-dim); margin-top:8px; line-height:1.3; }
+  .podium-hardest b { color:var(--verifier); font-weight:600; }
+
+  table { width:100%; border-collapse:collapse; background:var(--bg-card); border-radius:14px; overflow:hidden; }
+  th {
+    text-align:left; padding:14px 16px; font-size:.78rem; text-transform:uppercase;
+    letter-spacing:.05em; color:var(--text-dim); background:var(--bg-hover);
+    font-weight:600; border-bottom:1px solid var(--border); cursor:pointer; user-select:none;
+  }
   th:hover { color:var(--accent); }
   td { padding:12px 16px; border-bottom:1px solid var(--border); }
   tr:last-child td { border-bottom:none; }
+  tbody tr { transition:background .15s; }
   tbody tr:hover { background:var(--bg-hover); }
   .rank { font-weight:700; font-size:1.05rem; width:70px; }
   .rank.top1 { color:var(--gold); }
@@ -37,18 +88,49 @@
   .rank.top3 { color:var(--bronze); }
   .points { text-align:right; font-variant-numeric:tabular-nums; color:var(--accent); font-weight:600; }
   .status { text-align:center; padding:40px; color:var(--text-dim); }
-  .error { padding:20px; background:rgba(255,80,80,.1); border:1px solid rgba(255,80,80,.3); border-radius:8px; color:#ff8080; margin:20px 0; }
-  .player-link { color:var(--text); text-decoration:none; cursor:pointer; }
+  .error {
+    padding:20px; background:rgba(255,80,80,.1);
+    border:1px solid rgba(255,80,80,.3); border-radius:10px;
+    color:#ff8080; margin:20px 0;
+  }
+  .player-link { color:var(--text); text-decoration:none; cursor:pointer; font-weight:500; }
   .player-link:hover { color:var(--accent); text-decoration:underline; }
+  .hardest-hint { display:block; font-size:.75rem; color:var(--text-dim); margin-top:2px; }
+  .hardest-hint b { color:var(--verifier); font-weight:600; }
   .role { font-size:.75rem; padding:2px 8px; border-radius:4px; font-weight:600; text-transform:uppercase; }
   .role.verifier { background:rgba(255,204,77,.15); color:var(--verifier); }
   .role.victor { background:rgba(77,255,136,.15); color:var(--victor); }
-  .back-btn { background:var(--bg-card); border:1px solid var(--border); color:var(--text); padding:8px 16px; border-radius:8px; cursor:pointer; margin-bottom:16px; font-size:.9rem; }
+  .back-btn {
+    background:var(--bg-card); border:1px solid var(--border); color:var(--text);
+    padding:8px 16px; border-radius:8px; cursor:pointer; margin-bottom:16px;
+    font-size:.9rem; transition:all .2s;
+  }
   .back-btn:hover { border-color:var(--accent); color:var(--accent); }
-  .profile-header { background:var(--bg-card); border-radius:12px; padding:24px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; }
+  .profile-header {
+    background:var(--bg-card); border-radius:14px; padding:24px; margin-bottom:16px;
+    display:flex; justify-content:space-between; align-items:center;
+    border:1px solid var(--border);
+  }
   .profile-name { font-size:1.6rem; color:var(--accent); font-weight:700; }
-  .profile-points { font-size:1.6rem; color:var(--accent); font-weight:700; }
-  @media (max-width:600px) { h1 { font-size:1.7rem; } th, td { padding:10px 12px; font-size:.88rem; } .rank { width:45px; } .profile-header { flex-direction:column; gap:8px; text-align:center; } }
+  .profile-points { font-size:1.6rem; color:var(--accent); font-weight:700; font-variant-numeric:tabular-nums; }
+  .profile-stats { display:flex; gap:24px; margin-bottom:16px; flex-wrap:wrap; }
+  .profile-stat {
+    background:var(--bg-card); border:1px solid var(--border); border-radius:10px;
+    padding:14px 18px; flex:1; min-width:140px;
+  }
+  .profile-stat-label { font-size:.75rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
+  .profile-stat-value { font-size:1.05rem; font-weight:600; color:var(--text); }
+  .profile-stat-value.accent { color:var(--accent); }
+  .verifier-cell { color:var(--text-dim); font-size:.9rem; }
+
+  @media (max-width:700px) {
+    h1 { font-size:1.9rem; }
+    .podium { grid-template-columns:1fr; }
+    th, td { padding:10px 12px; font-size:.88rem; }
+    .rank { width:45px; }
+    .profile-header { flex-direction:column; gap:8px; text-align:center; }
+    .profile-stats { flex-direction:column; }
+  }
 </style>
 </head>
 <body>
@@ -69,9 +151,9 @@
 
 <script>
 // === ВСТАВЬ СВОИ ССЫЛКИ ===
-const PLAYERS_CSV_URL  = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQrGH6y6hJjBvK_ltk70BRKXFBwsu1I3FC0pqdj5v7Xi9Y3Cn3N9ZvFg5d6IlqONe_6mT_Z4IHegl3b/pub?gid=564141232&single=true&output=csv';
-const LEVELS_CSV_URL   = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQrGH6y6hJjBvK_ltk70BRKXFBwsu1I3FC0pqdj5v7Xi9Y3Cn3N9ZvFg5d6IlqONe_6mT_Z4IHegl3b/pub?gid=0&single=true&output=csv';
-const PROGRESS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQrGH6y6hJjBvK_ltk70BRKXFBwsu1I3FC0pqdj5v7Xi9Y3Cn3N9ZvFg5d6IlqONe_6mT_Z4IHegl3b/pub?gid=1359696783&single=true&output=csv';
+const PLAYERS_CSV_URL  = 'https://docs.google.com/spreadsheets/d/1_ZiCaRkJiPcTkpZz371DvmVpMU1-Zp2IEAgH12h50/gviz/tq?tqx=out:csv&gid=564141232';
+const LEVELS_CSV_URL   = 'https://docs.google.com/spreadsheets/d/1_ZiCaRkJiPcTkpZz371DvmVpMU1-Zp2IEAgH12h50/gviz/tq?tqx=out:csv&gid=0';
+const PROGRESS_CSV_URL = 'https://docs.google.com/spreadsheets/d/1_ZiCaRkJiPcTkpZz371DvmVpMU1-Zp2IEAgH12h50/gviz/tq?tqx=out:csv&gid=1359696783';
 // ==========================
 
 let playersData = [], levelsData = [], progressData = [];
@@ -90,28 +172,62 @@ function parseCSV(text) {
 }
 
 async function loadCSV(url) {
-  if (!url || url.includes('PASTE_')) throw new Error('Ссылка на CSV не вставлена: ' + url);
   const sep = url.includes('?') ? '&' : '?';
   const res = await fetch(url + sep + '_cb=' + Date.now());
-  if (!res.ok) throw new Error('HTTP ' + res.status + ' для ' + url.slice(0,60));
+  if (!res.ok) throw new Error('HTTP ' + res.status);
   return parseCSV(await res.text());
 }
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
+// Возвращает самый сложный уровень игрока (минимальная позиция), или null
+function getHardest(playerName) {
+  const progs = progressData.filter(p => p.player === playerName && p.percent !== '');
+  if (!progs.length) return null;
+  let best = null;
+  for (const p of progs) {
+    const lvl = levelsData.find(l => l.name === p.level);
+    if (!lvl) continue;
+    if (!best || lvl.position < best.position) best = lvl;
+  }
+  return best;
+}
+
 function renderPlayers() {
   let data = playersData.filter(p => !searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase()));
   data.sort((a,b) => sortCol === 'name' ? a.name.localeCompare(b.name)*sortDir : (a.points-b.points)*sortDir);
   if (!data.length) return '<div class="status">Нет данных</div>';
-  return `<table><thead><tr>
+
+  const podium = data.slice(0, 3);
+  const rest = data.slice(3);
+
+  let html = '';
+  if (!searchQuery) {
+    html += '<div class="podium">' + podium.map((p, i) => {
+      const h = getHardest(p.name);
+      return `<div class="podium-card rank${i+1}">
+        <div class="podium-rank">#${i+1}</div>
+        <div class="podium-name" data-player="${esc(p.name)}">${esc(p.name)}</div>
+        <div class="podium-points">${p.points.toLocaleString('ru-RU')}</div>
+        ${h ? `<div class="podium-hardest">Хардест: <b>${esc(h.name)}</b></div>` : ''}
+      </div>`;
+    }).join('') + '</div>';
+  }
+
+  html += `<table><thead><tr>
     <th>#</th><th data-sort="name">Игрок</th>
     <th data-sort="points" style="text-align:right">Очки</th>
-  </tr></thead><tbody>${data.map((p,i)=>{
-    const r = i+1, cls = r<=3?`top${r}`:'';
+  </tr></thead><tbody>${rest.map((p,i)=>{
+    const r = i+4, cls = r<=3?`top${r}`:'';
+    const h = getHardest(p.name);
     return `<tr><td class="rank ${cls}">${r}</td>
-    <td><span class="player-link" data-player="${esc(p.name)}">${esc(p.name)}</span></td>
+    <td><span class="player-link" data-player="${esc(p.name)}">${esc(p.name)}</span>
+        ${h ? `<span class="hardest-hint">Хардест: <b>${esc(h.name)}</b></span>` : ''}
+    </td>
     <td class="points">${p.points.toLocaleString('ru-RU')}</td></tr>`;
   }).join('')}</tbody></table>`;
+
+  return html;
 }
 
 function renderLevels() {
@@ -121,11 +237,13 @@ function renderLevels() {
     <th>#</th><th>Уровень</th>
     <th style="text-align:right">Очки за 100%</th>
     <th style="text-align:right">Мин. %</th>
+    <th>Верифаер</th>
   </tr></thead><tbody>${data.map(l=>`<tr>
     <td class="rank">${l.position}</td>
     <td>${esc(l.name)}</td>
     <td class="points">${l.points.toLocaleString('ru-RU')}</td>
     <td style="text-align:right;color:var(--text-dim)">${l.minPercent || '—'}</td>
+    <td class="verifier-cell">${esc(l.verifier || '—')}</td>
   </tr>`).join('')}</tbody></table>`;
 }
 
@@ -133,11 +251,28 @@ function renderProfile(name) {
   const player = playersData.find(p => p.name === name);
   if (!player) return '<div class="status">Игрок не найден</div>';
   const progs = progressData.filter(p => p.player === name);
+  const h = getHardest(name);
+  const verified = progs.filter(p => p.role === 'verifier').length;
+  const victored = progs.filter(p => p.role === 'victor').length;
   return `
     <button class="back-btn" id="backBtn">← Назад</button>
     <div class="profile-header">
       <div class="profile-name">${esc(player.name)}</div>
       <div class="profile-points">${player.points.toLocaleString('ru-RU')} очков</div>
+    </div>
+    <div class="profile-stats">
+      <div class="profile-stat">
+        <div class="profile-stat-label">Хардест</div>
+        <div class="profile-stat-value accent">${h ? esc(h.name) + ' (#'+h.position+')' : '—'}</div>
+      </div>
+      <div class="profile-stat">
+        <div class="profile-stat-label">Верифаер</div>
+        <div class="profile-stat-value">${verified}</div>
+      </div>
+      <div class="profile-stat">
+        <div class="profile-stat-label">Виктор</div>
+        <div class="profile-stat-value">${victored}</div>
+      </div>
     </div>
     <table><thead><tr>
       <th>Уровень</th><th>Процент</th><th>Роль</th>
@@ -167,7 +302,7 @@ function render() {
         render();
       });
     });
-    document.querySelectorAll('.player-link').forEach(el => {
+    document.querySelectorAll('.player-link, .podium-name').forEach(el => {
       el.addEventListener('click', () => { profilePlayer = el.dataset.player; render(); });
     });
   }
@@ -185,7 +320,13 @@ async function init() {
     playersData = pr.slice(1).filter(r => r[0] && r[0].trim())
       .map(r => ({ name: r[0].trim(), points: parseFloat(String(r[1]).replace(',','.')) || 0 }));
     levelsData = lr.slice(1).filter(r => r[1] && r[1].trim())
-      .map(r => ({ position: parseInt(r[0]) || 0, name: r[1].trim(), points: parseFloat(String(r[2]).replace(',','.')) || 0, minPercent: r[3] ? String(r[3]).trim() : '' }));
+      .map(r => ({
+        position: parseInt(r[0]) || 0,
+        name: r[1].trim(),
+        points: parseFloat(String(r[2]).replace(',','.')) || 0,
+        minPercent: r[3] ? String(r[3]).trim() : '',
+        verifier: r[4] ? String(r[4]).trim() : ''
+      }));
     progressData = gr.slice(1).filter(r => r[0] && r[0].trim())
       .map(r => {
         const roleRaw = (r[5] || '').trim().toLowerCase();
@@ -196,9 +337,7 @@ async function init() {
       });
     render();
   } catch (e) {
-    c.innerHTML = `<div class="error">Не удалось загрузить данные: ${esc(e.message)}<br><br>
-      Проверь, что ссылки на CSV вставлены правильно и все три вкладки опубликованы.<br>
-      <details style="margin-top:12px"><summary>Показать URL</summary><pre style="white-space:pre-wrap;font-size:12px">PLAYERS: ${esc(PLAYERS_CSV_URL)}\nLEVELS: ${esc(LEVELS_CSV_URL)}\nPROGRESS: ${esc(PROGRESS_CSV_URL)}</pre></details></div>`;
+    c.innerHTML = `<div class="error">Не удалось загрузить данные: ${esc(e.message)}</div>`;
   }
 }
 
@@ -211,9 +350,7 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
 }));
 document.getElementById('search').addEventListener('input', e => { searchQuery = e.target.value; render(); });
 
-init().catch(e => {
-  document.getElementById('content').innerHTML = `<div class="error">Ошибка запуска: ${esc(e.message)}</div>`;
-});
+init();
 </script>
 </body>
 </html>
