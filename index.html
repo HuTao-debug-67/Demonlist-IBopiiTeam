@@ -13,263 +13,97 @@
     --verifier:#ffcc4d; --victor:#4dff88;
   }
   * { box-sizing:border-box; margin:0; padding:0; }
-
   body {
     font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
     color:var(--text); min-height:100vh; padding:20px;
     background: linear-gradient(-45deg, #0a0a0f, #141428, #1a1a2e, #0f0f1a);
     background-size: 400% 400%;
     animation: bgShift 20s ease infinite;
-    position: relative;
-    overflow-x: hidden;
+    position: relative; overflow-x: hidden;
   }
-  @keyframes bgShift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-
+  @keyframes bgShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
   .particles { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; overflow:hidden; }
-  .particle {
-    position:absolute; border-radius:50%;
-    background: rgba(255,204,77,0.6);
-    box-shadow: 0 0 10px rgba(255,204,77,0.8);
-    animation: float linear infinite;
-  }
-  @keyframes float {
-    0% { transform: translateY(100vh) scale(0); opacity:0; }
-    10% { opacity:1; } 90% { opacity:1; }
-    100% { transform: translateY(-10vh) scale(1); opacity:0; }
-  }
-
+  .particle { position:absolute; border-radius:50%; background: rgba(255,204,77,0.6); box-shadow: 0 0 10px rgba(255,204,77,0.8); animation: float linear infinite; }
+  @keyframes float { 0% { transform: translateY(100vh) scale(0); opacity:0; } 10% { opacity:1; } 90% { opacity:1; } 100% { transform: translateY(-10vh) scale(1); opacity:0; } }
   .container { max-width:1100px; margin:0 auto; position:relative; z-index:1; }
-
   header { text-align:center; margin-bottom:32px; padding:24px 0; position:relative; animation: fadeInDown .8s ease; }
-  header::after {
-    content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%);
-    width:80px; height:2px; background:linear-gradient(90deg,transparent,var(--accent),transparent);
-    animation: lineGrow 1.2s ease;
-  }
+  header::after { content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:80px; height:2px; background:linear-gradient(90deg,transparent,var(--accent),transparent); animation: lineGrow 1.2s ease; }
   @keyframes lineGrow { from { width:0; opacity:0; } to { width:80px; opacity:1; } }
-
-  h1 {
-    font-size:2.6rem; color:var(--accent);
-    text-shadow:0 0 30px rgba(255,204,77,.4);
-    margin-bottom:6px; letter-spacing:1px;
-    animation: glowPulse 3s ease-in-out infinite;
-  }
-  @keyframes glowPulse {
-    0%, 100% { text-shadow:0 0 30px rgba(255,204,77,.4); }
-    50% { text-shadow:0 0 50px rgba(255,204,77,.8), 0 0 80px rgba(255,204,77,.3); }
-  }
+  h1 { font-size:2.6rem; color:var(--accent); text-shadow:0 0 30px rgba(255,204,77,.4); margin-bottom:6px; letter-spacing:1px; animation: glowPulse 3s ease-in-out infinite; }
+  @keyframes glowPulse { 0%, 100% { text-shadow:0 0 30px rgba(255,204,77,.4); } 50% { text-shadow:0 0 50px rgba(255,204,77,.8), 0 0 80px rgba(255,204,77,.3); } }
   .subtitle { color:var(--text-dim); font-size:.95rem; letter-spacing:2px; text-transform:uppercase; }
-
   .tabs { display:flex; gap:4px; margin-bottom:20px; border-bottom:1px solid var(--border); animation: fadeIn .8s ease .2s both; }
-  .tab {
-    padding:12px 22px; background:none; border:none; color:var(--text-dim);
-    font-size:1rem; cursor:pointer; border-bottom:2px solid transparent;
-    transition:all .2s; font-weight:500; position:relative;
-  }
+  .tab { padding:12px 22px; background:none; border:none; color:var(--text-dim); font-size:1rem; cursor:pointer; border-bottom:2px solid transparent; transition:all .2s; font-weight:500; position:relative; }
   .tab:hover { color:var(--text); }
   .tab.active { color:var(--accent); border-bottom-color:var(--accent); }
-  .tab.active::after {
-    content:''; position:absolute; bottom:-1px; left:0; right:0; height:2px;
-    background:var(--accent); box-shadow:0 0 10px var(--accent);
-  }
+  .tab.active::after { content:''; position:absolute; bottom:-1px; left:0; right:0; height:2px; background:var(--accent); box-shadow:0 0 10px var(--accent); }
   .controls { margin-bottom:16px; animation: fadeIn .8s ease .3s both; }
-  input[type="search"] {
-    width:100%; padding:12px 18px; background:var(--bg-card);
-    border:1px solid var(--border); border-radius:10px;
-    color:var(--text); font-size:.95rem; transition:all .2s;
-  }
+  input[type="search"] { width:100%; padding:12px 18px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:.95rem; transition:all .2s; }
   input[type="search"]:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,204,77,.1); }
-
-  /* === ТОП-3 КАРТОЧКИ (ИГРОКИ) === */
   .podium { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px; align-items:end; }
-  .podium-card {
-    position:relative; border-radius:16px; padding:24px 16px 20px; text-align:center;
-    background:var(--bg-card); border:2px solid var(--border);
-    transition:all .4s cubic-bezier(.2,.8,.2,1); overflow:hidden;
-    animation: fadeInUp .7s ease both;
-  }
+  .podium-card { position:relative; border-radius:16px; padding:24px 16px 20px; text-align:center; background:var(--bg-card); border:2px solid var(--border); transition:all .4s cubic-bezier(.2,.8,.2,1); overflow:hidden; animation: fadeInUp .7s ease both; }
   .podium-card:nth-child(1) { animation-delay:.1s; }
   .podium-card:nth-child(2) { animation-delay:.25s; }
   .podium-card:nth-child(3) { animation-delay:.4s; }
   .podium-card:hover { transform:translateY(-8px) scale(1.04); z-index:10; }
-  .podium-card::after {
-    content:''; position:absolute; top:0; left:-100%; width:60%; height:100%;
-    background:linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent);
-    transform:skewX(-20deg);
-    animation: shine 4s ease-in-out infinite;
-  }
-  @keyframes shine {
-    0%, 70% { left:-100%; }
-    100% { left:200%; }
-  }
-  .podium-card.rank1 {
-    background:linear-gradient(160deg, #2a2410 0%, #1a1608 50%, #2a2410 100%);
-    border-color: var(--gold);
-    box-shadow: 0 0 30px rgba(255,215,0,.25), inset 0 0 40px rgba(255,215,0,.08);
-    animation: fadeInUp .7s ease .1s both, goldPulse 2.5s ease-in-out infinite 1s;
-    transform: scale(1.06);
-  }
+  .podium-card::after { content:''; position:absolute; top:0; left:-100%; width:60%; height:100%; background:linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent); transform:skewX(-20deg); animation: shine 4s ease-in-out infinite; }
+  @keyframes shine { 0%, 70% { left:-100%; } 100% { left:200%; } }
+  .podium-card.rank1 { background:linear-gradient(160deg, #2a2410 0%, #1a1608 50%, #2a2410 100%); border-color: var(--gold); box-shadow: 0 0 30px rgba(255,215,0,.25), inset 0 0 40px rgba(255,215,0,.08); animation: fadeInUp .7s ease .1s both, goldPulse 2.5s ease-in-out infinite 1s; transform: scale(1.06); }
   .podium-card.rank1:hover { transform: scale(1.1) translateY(-8px); }
-  @keyframes goldPulse {
-    0%, 100% { box-shadow: 0 0 30px rgba(255,215,0,.25), inset 0 0 40px rgba(255,215,0,.08); }
-    50% { box-shadow: 0 0 50px rgba(255,215,0,.5), inset 0 0 60px rgba(255,215,0,.15); }
-  }
+  @keyframes goldPulse { 0%, 100% { box-shadow: 0 0 30px rgba(255,215,0,.25), inset 0 0 40px rgba(255,215,0,.08); } 50% { box-shadow: 0 0 50px rgba(255,215,0,.5), inset 0 0 60px rgba(255,215,0,.15); } }
   .podium-card.rank1 .podium-medal { filter: drop-shadow(0 0 10px rgba(255,215,0,.9)); }
-  .podium-card.rank2 {
-    background:linear-gradient(160deg, #23232e 0%, #16161e 50%, #23232e 100%);
-    border-color: var(--silver);
-    box-shadow: 0 0 25px rgba(192,192,192,.2), inset 0 0 30px rgba(192,192,192,.06);
-    animation: fadeInUp .7s ease .25s both, silverPulse 2.5s ease-in-out infinite 1.2s;
-  }
+  .podium-card.rank2 { background:linear-gradient(160deg, #23232e 0%, #16161e 50%, #23232e 100%); border-color: var(--silver); box-shadow: 0 0 25px rgba(192,192,192,.2), inset 0 0 30px rgba(192,192,192,.06); animation: fadeInUp .7s ease .25s both, silverPulse 2.5s ease-in-out infinite 1.2s; }
   .podium-card.rank2:hover { box-shadow: 0 0 35px rgba(192,192,192,.35), inset 0 0 40px rgba(192,192,192,.1); }
-  @keyframes silverPulse {
-    0%, 100% { box-shadow: 0 0 25px rgba(192,192,192,.2), inset 0 0 30px rgba(192,192,192,.06); }
-    50% { box-shadow: 0 0 40px rgba(192,192,192,.4), inset 0 0 45px rgba(192,192,192,.12); }
-  }
-  .podium-card.rank3 {
-    background:linear-gradient(160deg, #2a1d12 0%, #1a120a 50%, #2a1d12 100%);
-    border-color: var(--bronze);
-    box-shadow: 0 0 25px rgba(205,127,50,.2), inset 0 0 30px rgba(205,127,50,.06);
-    animation: fadeInUp .7s ease .4s both, bronzePulse 2.5s ease-in-out infinite 1.4s;
-  }
+  @keyframes silverPulse { 0%, 100% { box-shadow: 0 0 25px rgba(192,192,192,.2), inset 0 0 30px rgba(192,192,192,.06); } 50% { box-shadow: 0 0 40px rgba(192,192,192,.4), inset 0 0 45px rgba(192,192,192,.12); } }
+  .podium-card.rank3 { background:linear-gradient(160deg, #2a1d12 0%, #1a120a 50%, #2a1d12 100%); border-color: var(--bronze); box-shadow: 0 0 25px rgba(205,127,50,.2), inset 0 0 30px rgba(205,127,50,.06); animation: fadeInUp .7s ease .4s both, bronzePulse 2.5s ease-in-out infinite 1.4s; }
   .podium-card.rank3:hover { box-shadow: 0 0 35px rgba(205,127,50,.35), inset 0 0 40px rgba(205,127,50,.1); }
-  @keyframes bronzePulse {
-    0%, 100% { box-shadow: 0 0 25px rgba(205,127,50,.2), inset 0 0 30px rgba(205,127,50,.06); }
-    50% { box-shadow: 0 0 40px rgba(205,127,50,.4), inset 0 0 45px rgba(205,127,50,.12); }
-  }
-  .podium-medal {
-    font-size:2.2rem; margin-bottom:4px; display:inline-block;
-    animation: medalFloat 3s ease-in-out infinite;
-  }
-  @keyframes medalFloat {
-    0%, 100% { transform: translateY(0) rotate(-5deg); }
-    50% { transform: translateY(-6px) rotate(5deg); }
-  }
-  .podium-rank-label {
-    font-size:.7rem; letter-spacing:.15em; text-transform:uppercase;
-    font-weight:700; margin-bottom:8px;
-  }
+  @keyframes bronzePulse { 0%, 100% { box-shadow: 0 0 25px rgba(205,127,50,.2), inset 0 0 30px rgba(205,127,50,.06); } 50% { box-shadow: 0 0 40px rgba(205,127,50,.4), inset 0 0 45px rgba(205,127,50,.12); } }
+  .podium-medal { font-size:2.2rem; margin-bottom:4px; display:inline-block; animation: medalFloat 3s ease-in-out infinite; }
+  @keyframes medalFloat { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-6px) rotate(5deg); } }
+  .podium-rank-label { font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; font-weight:700; margin-bottom:8px; }
   .podium-card.rank1 .podium-rank-label { color:var(--gold); }
   .podium-card.rank2 .podium-rank-label { color:var(--silver); }
   .podium-card.rank3 .podium-rank-label { color:var(--bronze); }
-  .podium-name {
-    font-size:1.25rem; font-weight:700; margin-bottom:8px; cursor:pointer;
-    color:var(--text); transition:color .2s; position:relative; z-index:2;
-  }
+  .podium-name { font-size:1.25rem; font-weight:700; margin-bottom:8px; cursor:pointer; color:var(--text); transition:color .2s; position:relative; z-index:2; }
   .podium-name:hover { color:var(--accent); }
   .podium-card.rank1 .podium-name { font-size:1.4rem; }
-  .podium-points {
-    font-size:1.5rem; font-weight:800; color:var(--accent);
-    font-variant-numeric:tabular-nums; position:relative; z-index:2;
-    text-shadow:0 0 15px rgba(255,204,77,.4);
-  }
+  .podium-points { font-size:1.5rem; font-weight:800; color:var(--accent); font-variant-numeric:tabular-nums; position:relative; z-index:2; text-shadow:0 0 15px rgba(255,204,77,.4); }
   .podium-card.rank1 .podium-points { font-size:1.8rem; }
-  .podium-hardest {
-    font-size:.78rem; color:var(--text-dim); margin-top:10px;
-    line-height:1.4; position:relative; z-index:2;
-  }
+  .podium-hardest { font-size:.78rem; color:var(--text-dim); margin-top:10px; line-height:1.4; position:relative; z-index:2; }
   .podium-hardest b { color:var(--verifier); font-weight:600; }
-  .podium-ribbon {
-    position:absolute; top:12px; right:-30px; width:100px;
-    padding:3px 0; font-size:.62rem; font-weight:700; letter-spacing:.1em;
-    transform:rotate(45deg); text-align:center; text-transform:uppercase;
-    z-index:3;
-  }
+  .podium-ribbon { position:absolute; top:12px; right:-30px; width:100px; padding:3px 0; font-size:.62rem; font-weight:700; letter-spacing:.1em; transform:rotate(45deg); text-align:center; text-transform:uppercase; z-index:3; }
   .podium-card.rank1 .podium-ribbon { background:var(--gold); color:#3a2a00; }
   .podium-card.rank2 .podium-ribbon { background:var(--silver); color:#2a2a2a; }
   .podium-card.rank3 .podium-ribbon { background:var(--bronze); color:#2a1500; }
-
-  /* === ТОП-3 КАРТОЧКИ УРОВНЕЙ === */
   .level-podium { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px; align-items:end; }
-  .level-card {
-    position:relative; border-radius:16px; padding:24px 16px 20px; text-align:center;
-    background:var(--bg-card); border:2px solid var(--border);
-    transition:all .4s cubic-bezier(.2,.8,.2,1); overflow:hidden;
-    animation: fadeInUp .7s ease both;
-  }
+  .level-card { position:relative; border-radius:16px; padding:24px 16px 20px; text-align:center; background:var(--bg-card); border:2px solid var(--border); transition:all .4s cubic-bezier(.2,.8,.2,1); overflow:hidden; animation: fadeInUp .7s ease both; }
   .level-card:nth-child(1) { animation-delay:.1s; }
   .level-card:nth-child(2) { animation-delay:.25s; }
   .level-card:nth-child(3) { animation-delay:.4s; }
   .level-card:hover { transform:translateY(-8px) scale(1.04); z-index:10; }
-  .level-card::after {
-    content:''; position:absolute; top:0; left:-100%; width:60%; height:100%;
-    background:linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent);
-    transform:skewX(-20deg);
-    animation: shine 4s ease-in-out infinite;
-  }
-  .level-card.rank1 {
-    background:linear-gradient(160deg, #2a2410 0%, #1a1608 50%, #2a2410 100%);
-    border-color: var(--gold);
-    box-shadow: 0 0 30px rgba(255,215,0,.25), inset 0 0 40px rgba(255,215,0,.08);
-    animation: fadeInUp .7s ease .1s both, goldPulse 2.5s ease-in-out infinite 1s;
-    transform: scale(1.06);
-  }
+  .level-card::after { content:''; position:absolute; top:0; left:-100%; width:60%; height:100%; background:linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent); transform:skewX(-20deg); animation: shine 4s ease-in-out infinite; }
+  .level-card.rank1 { background:linear-gradient(160deg, #2a2410 0%, #1a1608 50%, #2a2410 100%); border-color: var(--gold); box-shadow: 0 0 30px rgba(255,215,0,.25), inset 0 0 40px rgba(255,215,0,.08); animation: fadeInUp .7s ease .1s both, goldPulse 2.5s ease-in-out infinite 1s; transform: scale(1.06); }
   .level-card.rank1:hover { transform: scale(1.1) translateY(-8px); }
-  .level-card.rank2 {
-    background:linear-gradient(160deg, #23232e 0%, #16161e 50%, #23232e 100%);
-    border-color: var(--silver);
-    box-shadow: 0 0 25px rgba(192,192,192,.2), inset 0 0 30px rgba(192,192,192,.06);
-    animation: fadeInUp .7s ease .25s both, silverPulse 2.5s ease-in-out infinite 1.2s;
-  }
-  .level-card.rank3 {
-    background:linear-gradient(160deg, #2a1d12 0%, #1a120a 50%, #2a1d12 100%);
-    border-color: var(--bronze);
-    box-shadow: 0 0 25px rgba(205,127,50,.2), inset 0 0 30px rgba(205,127,50,.06);
-    animation: fadeInUp .7s ease .4s both, bronzePulse 2.5s ease-in-out infinite 1.4s;
-  }
-  .level-medal {
-    font-size:2.2rem; margin-bottom:4px; display:inline-block;
-    animation: medalFloat 3s ease-in-out infinite;
-  }
-  .level-rank-label {
-    font-size:.7rem; letter-spacing:.15em; text-transform:uppercase;
-    font-weight:700; margin-bottom:8px;
-  }
+  .level-card.rank2 { background:linear-gradient(160deg, #23232e 0%, #16161e 50%, #23232e 100%); border-color: var(--silver); box-shadow: 0 0 25px rgba(192,192,192,.2), inset 0 0 30px rgba(192,192,192,.06); animation: fadeInUp .7s ease .25s both, silverPulse 2.5s ease-in-out infinite 1.2s; }
+  .level-card.rank3 { background:linear-gradient(160deg, #2a1d12 0%, #1a120a 50%, #2a1d12 100%); border-color: var(--bronze); box-shadow: 0 0 25px rgba(205,127,50,.2), inset 0 0 30px rgba(205,127,50,.06); animation: fadeInUp .7s ease .4s both, bronzePulse 2.5s ease-in-out infinite 1.4s; }
+  .level-medal { font-size:2.2rem; margin-bottom:4px; display:inline-block; animation: medalFloat 3s ease-in-out infinite; }
+  .level-rank-label { font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; font-weight:700; margin-bottom:8px; }
   .level-card.rank1 .level-rank-label { color:var(--gold); }
   .level-card.rank2 .level-rank-label { color:var(--silver); }
   .level-card.rank3 .level-rank-label { color:var(--bronze); }
-  .level-name {
-    font-size:1.25rem; font-weight:700; margin-bottom:8px;
-    color:var(--text); position:relative; z-index:2;
-  }
+  .level-name { font-size:1.25rem; font-weight:700; margin-bottom:8px; color:var(--text); position:relative; z-index:2; }
   .level-card.rank1 .level-name { font-size:1.4rem; }
-  .level-points {
-    font-size:1.5rem; font-weight:800; color:var(--accent);
-    font-variant-numeric:tabular-nums; position:relative; z-index:2;
-    text-shadow:0 0 15px rgba(255,204,77,.4);
-  }
+  .level-points { font-size:1.5rem; font-weight:800; color:var(--accent); font-variant-numeric:tabular-nums; position:relative; z-index:2; text-shadow:0 0 15px rgba(255,204,77,.4); }
   .level-card.rank1 .level-points { font-size:1.8rem; }
-  .level-verifier {
-    font-size:.78rem; color:var(--text-dim); margin-top:10px;
-    line-height:1.4; position:relative; z-index:2;
-  }
+  .level-verifier { font-size:.78rem; color:var(--text-dim); margin-top:10px; line-height:1.4; position:relative; z-index:2; }
   .level-verifier b { color:var(--verifier); font-weight:600; }
-  .level-minpercent {
-    font-size:.72rem; color:var(--text-dim); margin-top:4px;
-    position:relative; z-index:2;
-  }
-  .level-ribbon {
-    position:absolute; top:12px; right:-30px; width:100px;
-    padding:3px 0; font-size:.62rem; font-weight:700; letter-spacing:.1em;
-    transform:rotate(45deg); text-align:center; text-transform:uppercase;
-    z-index:3;
-  }
+  .level-minpercent { font-size:.72rem; color:var(--text-dim); margin-top:4px; position:relative; z-index:2; }
+  .level-ribbon { position:absolute; top:12px; right:-30px; width:100px; padding:3px 0; font-size:.62rem; font-weight:700; letter-spacing:.1em; transform:rotate(45deg); text-align:center; text-transform:uppercase; z-index:3; }
   .level-card.rank1 .level-ribbon { background:var(--gold); color:#3a2a00; }
   .level-card.rank2 .level-ribbon { background:var(--silver); color:#2a2a2a; }
   .level-card.rank3 .level-ribbon { background:var(--bronze); color:#2a1500; }
-
-  /* === ТАБЛИЦА === */
   table { width:100%; border-collapse:collapse; background:var(--bg-card); border-radius:14px; overflow:hidden; animation: fadeInUp .6s ease .4s both; }
-  th {
-    text-align:left; padding:14px 16px; font-size:.78rem; text-transform:uppercase;
-    letter-spacing:.05em; color:var(--text-dim); background:var(--bg-hover);
-    font-weight:600; border-bottom:1px solid var(--border); cursor:pointer; user-select:none;
-    transition:color .2s;
-  }
+  th { text-align:left; padding:14px 16px; font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim); background:var(--bg-hover); font-weight:600; border-bottom:1px solid var(--border); cursor:pointer; user-select:none; transition:color .2s; }
   th:hover { color:var(--accent); }
   td { padding:12px 16px; border-bottom:1px solid var(--border); }
   tr:last-child td { border-bottom:none; }
@@ -287,24 +121,13 @@
   .role { font-size:.75rem; padding:2px 8px; border-radius:4px; font-weight:600; text-transform:uppercase; }
   .role.verifier { background:rgba(255,204,77,.15); color:var(--verifier); }
   .role.victor { background:rgba(77,255,136,.15); color:var(--victor); }
-  .back-btn {
-    background:var(--bg-card); border:1px solid var(--border); color:var(--text);
-    padding:8px 16px; border-radius:8px; cursor:pointer; margin-bottom:16px;
-    font-size:.9rem; transition:all .2s; animation: fadeIn .4s ease;
-  }
+  .back-btn { background:var(--bg-card); border:1px solid var(--border); color:var(--text); padding:8px 16px; border-radius:8px; cursor:pointer; margin-bottom:16px; font-size:.9rem; transition:all .2s; animation: fadeIn .4s ease; }
   .back-btn:hover { border-color:var(--accent); color:var(--accent); transform:translateX(-3px); }
-  .profile-header {
-    background:var(--bg-card); border-radius:14px; padding:24px; margin-bottom:16px;
-    display:flex; justify-content:space-between; align-items:center;
-    border:1px solid var(--border); animation: fadeInDown .5s ease;
-  }
+  .profile-header { background:var(--bg-card); border-radius:14px; padding:24px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; border:1px solid var(--border); animation: fadeInDown .5s ease; }
   .profile-name { font-size:1.6rem; color:var(--accent); font-weight:700; }
   .profile-points { font-size:1.6rem; color:var(--accent); font-weight:700; font-variant-numeric:tabular-nums; }
   .profile-stats { display:flex; gap:24px; margin-bottom:16px; flex-wrap:wrap; }
-  .profile-stat {
-    background:var(--bg-card); border:1px solid var(--border); border-radius:10px;
-    padding:14px 18px; flex:1; min-width:140px; animation: fadeInUp .5s ease both;
-  }
+  .profile-stat { background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:14px 18px; flex:1; min-width:140px; animation: fadeInUp .5s ease both; }
   .profile-stat:nth-child(1) { animation-delay:.1s; }
   .profile-stat:nth-child(2) { animation-delay:.2s; }
   .profile-stat:nth-child(3) { animation-delay:.3s; }
@@ -312,11 +135,9 @@
   .profile-stat-value { font-size:1.05rem; font-weight:600; color:var(--text); }
   .profile-stat-value.accent { color:var(--accent); }
   .verifier-cell { color:var(--text-dim); font-size:.9rem; }
-
   @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
   @keyframes fadeInDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
   @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
-
   @media (max-width:700px) {
     h1 { font-size:1.9rem; }
     .podium, .level-podium { grid-template-columns:1fr; }
@@ -391,6 +212,17 @@ async function loadCSV(url) {
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
+// Автоматически находит ВСЕХ верифаеров уровня по «Прохождениям»
+function getVerifiers(levelName) {
+  const list = [];
+  for (const p of progressData) {
+    if (p.level === levelName && p.role === 'verifier' && !list.includes(p.player)) {
+      list.push(p.player);
+    }
+  }
+  return list;
+}
+
 function getHardest(playerName) {
   const progs = progressData.filter(p => p.player === playerName && p.percent !== '');
   if (!progs.length) return null;
@@ -407,13 +239,8 @@ function renderPlayers() {
   let data = playersData.filter(p => !searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase()));
   data.sort((a,b) => sortCol === 'name' ? a.name.localeCompare(b.name)*sortDir : (a.points-b.points)*sortDir);
   if (!data.length) return '<div class="status">Нет данных</div>';
-
-  const podium = data.slice(0, 3);
-  const rest = data.slice(3);
-  const medals = ['👑', '🥈', '🥉'];
-  const labels = ['1 место', '2 место', '3 место'];
-  const ribbons = ['LEGEND', 'ELITE', 'MASTER'];
-
+  const podium = data.slice(0, 3), rest = data.slice(3);
+  const medals = ['👑', '🥈', '🥉'], labels = ['1 место', '2 место', '3 место'], ribbons = ['LEGEND', 'ELITE', 'MASTER'];
   let html = '';
   if (!searchQuery) {
     html += '<div class="podium">' + podium.map((p, i) => {
@@ -428,61 +255,57 @@ function renderPlayers() {
       </div>`;
     }).join('') + '</div>';
   }
-
   html += `<table><thead><tr>
     <th>#</th><th data-sort="name">Игрок</th>
     <th data-sort="points" style="text-align:right">Очки</th>
   </tr></thead><tbody>${rest.map((p,i)=>{
-    const r = i+4;
-    const h = getHardest(p.name);
+    const r = i+4; const h = getHardest(p.name);
     return `<tr style="animation-delay:${0.4 + i*0.02}s"><td class="rank">${r}</td>
     <td><span class="player-link" data-player="${esc(p.name)}">${esc(p.name)}</span>
         ${h ? `<span class="hardest-hint">Хардест: <b>${esc(h.name)}</b></span>` : ''}
     </td>
     <td class="points">${p.points.toLocaleString('ru-RU')}</td></tr>`;
   }).join('')}</tbody></table>`;
-
   return html;
 }
 
 function renderLevels() {
   let data = levelsData.filter(l => !searchQuery || l.name.toLowerCase().includes(searchQuery.toLowerCase()));
   if (!data.length) return '<div class="status">Нет данных</div>';
-
-  const podium = data.slice(0, 3);
-  const rest = data.slice(3);
-  const medals = ['👑', '🥈', '🥉'];
-  const labels = ['1 место', '2 место', '3 место'];
-  const ribbons = ['LEGEND', 'ELITE', 'MASTER'];
-
+  const podium = data.slice(0, 3), rest = data.slice(3);
+  const medals = ['👑', '🥈', '🥉'], labels = ['1 место', '2 место', '3 место'], ribbons = ['LEGEND', 'ELITE', 'MASTER'];
   let html = '';
   if (!searchQuery) {
     html += '<div class="level-podium">' + podium.map((l, i) => {
+      const vs = getVerifiers(l.name);
+      const vt = vs.length ? vs.join(', ') : (l.verifier || '—');
       return `<div class="level-card rank${i+1}">
         <div class="level-ribbon">${ribbons[i]}</div>
         <div class="level-medal">${medals[i]}</div>
         <div class="level-rank-label">${labels[i]}</div>
         <div class="level-name">${esc(l.name)}</div>
         <div class="level-points">${l.points.toLocaleString('ru-RU')}</div>
-        ${l.verifier ? `<div class="level-verifier">Верифаер: <b>${esc(l.verifier)}</b></div>` : ''}
+        <div class="level-verifier">Верифаер: <b>${esc(vt)}</b></div>
         ${l.minPercent ? `<div class="level-minpercent">Мин. %: ${esc(l.minPercent)}</div>` : ''}
       </div>`;
     }).join('') + '</div>';
   }
-
   html += `<table><thead><tr>
     <th>#</th><th>Уровень</th>
     <th style="text-align:right">Очки за 100%</th>
     <th style="text-align:right">Мин. %</th>
     <th>Верифаер</th>
-  </tr></thead><tbody>${rest.map((l,i)=>`<tr style="animation-delay:${0.4 + i*0.02}s">
+  </tr></thead><tbody>${rest.map((l,i)=>{
+    const vs = getVerifiers(l.name);
+    const vt = vs.length ? vs.join(', ') : (l.verifier || '—');
+    return `<tr style="animation-delay:${0.4 + i*0.02}s">
     <td class="rank">${l.position}</td>
     <td>${esc(l.name)}</td>
     <td class="points">${l.points.toLocaleString('ru-RU')}</td>
     <td style="text-align:right;color:var(--text-dim)">${l.minPercent || '—'}</td>
-    <td class="verifier-cell">${esc(l.verifier || '—')}</td>
-  </tr>`).join('')}</tbody></table>`;
-
+    <td class="verifier-cell">${esc(vt)}</td>
+  </tr>`;
+  }).join('')}</tbody></table>`;
   return html;
 }
 
@@ -500,25 +323,13 @@ function renderProfile(name) {
       <div class="profile-points">${player.points.toLocaleString('ru-RU')} очков</div>
     </div>
     <div class="profile-stats">
-      <div class="profile-stat">
-        <div class="profile-stat-label">Хардест</div>
-        <div class="profile-stat-value accent">${h ? esc(h.name) + ' (#'+h.position+')' : '—'}</div>
-      </div>
-      <div class="profile-stat">
-        <div class="profile-stat-label">Верифаер</div>
-        <div class="profile-stat-value">${verified}</div>
-      </div>
-      <div class="profile-stat">
-        <div class="profile-stat-label">Виктор</div>
-        <div class="profile-stat-value">${victored}</div>
-      </div>
+      <div class="profile-stat"><div class="profile-stat-label">Хардест</div><div class="profile-stat-value accent">${h ? esc(h.name) + ' (#'+h.position+')' : '—'}</div></div>
+      <div class="profile-stat"><div class="profile-stat-label">Верифаер</div><div class="profile-stat-value">${verified}</div></div>
+      <div class="profile-stat"><div class="profile-stat-label">Виктор</div><div class="profile-stat-value">${victored}</div></div>
     </div>
-    <table><thead><tr>
-      <th>Уровень</th><th>Процент</th><th>Роль</th>
-      <th style="text-align:right">Очки</th>
-    </tr></thead><tbody>${progs.length ? progs.map((p,i)=>`<tr style="animation-delay:${0.1+i*0.03}s">
-      <td>${esc(p.level)}</td>
-      <td>${p.percent}%</td>
+    <table><thead><tr><th>Уровень</th><th>Процент</th><th>Роль</th><th style="text-align:right">Очки</th></tr></thead>
+    <tbody>${progs.length ? progs.map((p,i)=>`<tr style="animation-delay:${0.1+i*0.03}s">
+      <td>${esc(p.level)}</td><td>${p.percent}%</td>
       <td>${p.role ? `<span class="role ${p.role}">${p.role === 'verifier' ? 'верифаер' : 'виктор'}</span>` : '—'}</td>
       <td class="points">${p.points.toLocaleString('ru-RU')}</td>
     </tr>`).join('') : '<tr><td colspan="4" class="status">Нет прохождений</td></tr>'}</tbody></table>`;
