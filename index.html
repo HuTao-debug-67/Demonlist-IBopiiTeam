@@ -316,7 +316,7 @@
     <button class="theme-btn" id="themeBtn" title="Переключить тему">🌙</button>
   </header>
   <div class="tabs">
-    <button class="tab active" data-tab="players">Игроки</button>
+    <button class="tab" data-tab="players">Игроки</button>
     <button class="tab" data-tab="levels">Уровни</button>
     <button class="tab" data-tab="feed">Лента</button>
     <button class="tab" data-tab="compare">Сравнить</button>
@@ -342,6 +342,40 @@ function norm(s) {
   return String(s || '').trim().toLowerCase().replace(/[.,!?]+$/,'').trim();
 }
 
+function saveState() {
+  try {
+    localStorage.setItem('demonlistState', JSON.stringify({
+      currentTab, sortCol, sortDir, levelSortCol, levelSortDir, onlyVerified,
+      searchQuery, levelSearchQuery, feedSearchQuery,
+      profilePlayer, profileLevel, compareA, compareB,
+      theme: document.body.classList.contains('light') ? 'light' : 'dark'
+    }));
+  } catch(e) {}
+}
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem('demonlistState') || '{}');
+    if (s.currentTab) currentTab = s.currentTab;
+    if (s.sortCol) sortCol = s.sortCol;
+    if (typeof s.sortDir === 'number') sortDir = s.sortDir;
+    if (s.levelSortCol) levelSortCol = s.levelSortCol;
+    if (typeof s.levelSortDir === 'number') levelSortDir = s.levelSortDir;
+    if (typeof s.onlyVerified === 'boolean') onlyVerified = s.onlyVerified;
+    if (typeof s.searchQuery === 'string') searchQuery = s.searchQuery;
+    if (typeof s.levelSearchQuery === 'string') levelSearchQuery = s.levelSearchQuery;
+    if (typeof s.feedSearchQuery === 'string') feedSearchQuery = s.feedSearchQuery;
+    if (s.profilePlayer) profilePlayer = s.profilePlayer;
+    if (s.profileLevel) profileLevel = s.profileLevel;
+    if (typeof s.compareA === 'string') compareA = s.compareA;
+    if (typeof s.compareB === 'string') compareB = s.compareB;
+    if (s.theme === 'light') {
+      document.body.classList.add('light');
+      const btn = document.getElementById('themeBtn');
+      if (btn) btn.textContent = '☀️';
+    }
+  } catch(e) {}
+}
+
 function initParticles() {
   const container = document.getElementById('particles');
   for (let i = 0; i < 30; i++) {
@@ -356,7 +390,6 @@ function initParticles() {
     container.appendChild(p);
   }
 }
-initParticles();
 
 function parseCSV(text) {
   const rows = []; let row = []; let field = ''; let inQ = false;
@@ -445,7 +478,7 @@ function renderControls() {
   const c = document.getElementById('controls');
   if (currentTab === 'players') {
     c.innerHTML = `<input type="search" id="searchInput" placeholder="Поиск по нику..." value="${esc(searchQuery)}">`;
-    document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; render(); });
+    document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; saveState(); render(); });
   } else if (currentTab === 'levels') {
     c.innerHTML = `
       <input type="search" id="levelSearchInput" placeholder="Поиск по уровню..." value="${esc(levelSearchQuery)}">
@@ -456,20 +489,18 @@ function renderControls() {
       </select>
       <button class="filter-btn ${onlyVerified?'active':''}" id="verifiedFilter">Только с верифаером</button>
     `;
-    document.getElementById('levelSearchInput').addEventListener('input', e => { levelSearchQuery = e.target.value; render(); });
+    document.getElementById('levelSearchInput').addEventListener('input', e => { levelSearchQuery = e.target.value; saveState(); render(); });
     document.getElementById('levelSortSelect').addEventListener('change', e => {
       levelSortCol = e.target.value;
       levelSortDir = levelSortCol === 'position' ? 1 : -1;
-      render();
+      saveState(); render();
     });
     document.getElementById('verifiedFilter').addEventListener('click', () => {
-      onlyVerified = !onlyVerified;
-      renderControls();
-      render();
+      onlyVerified = !onlyVerified; saveState(); renderControls(); render();
     });
   } else if (currentTab === 'feed') {
     c.innerHTML = `<input type="search" id="feedSearchInput" placeholder="Поиск по ленте (игрок/уровень)..." value="${esc(feedSearchQuery)}">`;
-    document.getElementById('feedSearchInput').addEventListener('input', e => { feedSearchQuery = e.target.value; render(); });
+    document.getElementById('feedSearchInput').addEventListener('input', e => { feedSearchQuery = e.target.value; saveState(); render(); });
   } else if (currentTab === 'compare') {
     const options = playersData.map(p => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('');
     c.innerHTML = `
@@ -480,8 +511,8 @@ function renderControls() {
     `;
     document.getElementById('compareA').value = compareA;
     document.getElementById('compareB').value = compareB;
-    document.getElementById('compareA').addEventListener('change', e => { compareA = e.target.value; render(); });
-    document.getElementById('compareB').addEventListener('change', e => { compareB = e.target.value; render(); });
+    document.getElementById('compareA').addEventListener('change', e => { compareA = e.target.value; saveState(); render(); });
+    document.getElementById('compareB').addEventListener('change', e => { compareB = e.target.value; saveState(); render(); });
   }
 }
 
@@ -589,9 +620,7 @@ function renderFeed() {
 }
 
 function renderCompare() {
-  if (!compareA || !compareB) {
-    return '<div class="status">Выбери двух игроков в выпадающих списках выше</div>';
-  }
+  if (!compareA || !compareB) return '<div class="status">Выбери двух игроков в выпадающих списках выше</div>';
   const pa = playersData.find(p => p.name === compareA);
   const pb = playersData.find(p => p.name === compareB);
   if (!pa || !pb) return '<div class="status">Игрок не найден</div>';
@@ -735,12 +764,12 @@ function renderProfile(name) {
 function attachLinks() {
   document.querySelectorAll('.player-link, .podium-name, .verifier-name').forEach(el => {
     el.addEventListener('click', () => {
-      if (el.dataset.player && el.dataset.player !== '—') { profilePlayer = el.dataset.player; profileLevel = null; render(); }
+      if (el.dataset.player && el.dataset.player !== '—') { profilePlayer = el.dataset.player; profileLevel = null; saveState(); render(); }
     });
   });
   document.querySelectorAll('.level-link, .level-card').forEach(el => {
     el.addEventListener('click', () => {
-      if (el.dataset.level) { profileLevel = el.dataset.level; profilePlayer = null; render(); }
+      if (el.dataset.level) { profileLevel = el.dataset.level; profilePlayer = null; saveState(); render(); }
     });
   });
 }
@@ -749,13 +778,13 @@ function render() {
   const c = document.getElementById('content');
   if (profilePlayer) {
     c.innerHTML = renderProfile(profilePlayer);
-    document.getElementById('backBtn').addEventListener('click', () => { profilePlayer = null; render(); });
+    document.getElementById('backBtn').addEventListener('click', () => { profilePlayer = null; saveState(); render(); });
     attachLinks();
     return;
   }
   if (profileLevel) {
     c.innerHTML = renderLevelProfile(profileLevel);
-    document.getElementById('backBtn').addEventListener('click', () => { profileLevel = null; render(); });
+    document.getElementById('backBtn').addEventListener('click', () => { profileLevel = null; saveState(); render(); });
     const input = document.getElementById('completionSearch');
     if (input) input.addEventListener('input', fillCompletionBody);
     fillCompletionBody();
@@ -822,6 +851,7 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
   t.classList.add('active');
   currentTab = t.dataset.tab;
   profilePlayer = null; profileLevel = null;
+  saveState();
   renderControls();
   render();
 }));
@@ -829,8 +859,17 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
 document.getElementById('themeBtn').addEventListener('click', () => {
   document.body.classList.toggle('light');
   document.getElementById('themeBtn').textContent = document.body.classList.contains('light') ? '☀️' : '🌙';
+  saveState();
 });
 
+loadState();
+if (document.body.classList.contains('light')) {
+  document.getElementById('themeBtn').textContent = '☀️';
+}
+document.querySelectorAll('.tab').forEach(t => {
+  if (t.dataset.tab === currentTab) t.classList.add('active');
+});
+initParticles();
 init();
 </script>
 </body>
