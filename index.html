@@ -43,9 +43,20 @@
   header::after { content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:80px; height:2px; background:linear-gradient(90deg,transparent,var(--accent),transparent); animation: lineGrow 1.2s ease; }
   @keyframes lineGrow { from { width:0; opacity:0; } to { width:80px; opacity:1; } }
 
-  .hu-tao-wrap { position:absolute; bottom:-56px; left:50%; transform:translateX(-50%); z-index:10; pointer-events:none; }
-  .hu-tao { height:110px; width:auto; display:block; animation: huFloat 3s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(255,204,77,.55)); }
-  @keyframes huFloat { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+  /* === ХУ ТАО НА ЛИНИИ (по центру, сидит на линии) === */
+  .hu-tao-wrap {
+    position:absolute; bottom:-40px; left:50%; transform:translateX(-50%);
+    z-index:10; pointer-events:none;
+  }
+  .hu-tao {
+    height:160px; width:auto; display:block;
+    animation: huFloat 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 18px rgba(255,204,77,.55));
+  }
+  @keyframes huFloat {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-7px) rotate(2deg); }
+  }
 
   h1 { font-size:2.6rem; color:var(--accent); text-shadow:0 0 30px rgba(255,204,77,.4); margin-bottom:6px; letter-spacing:1px; animation: glowPulse 3s ease-in-out infinite; }
   @keyframes glowPulse { 0%, 100% { text-shadow:0 0 30px rgba(255,204,77,.4); } 50% { text-shadow:0 0 50px rgba(255,204,77,.8), 0 0 80px rgba(255,204,77,.3); } }
@@ -251,7 +262,7 @@
     .compare-selects { grid-template-columns:1fr; }
     .header-btns { top:8px; right:8px; }
     .hall-grid { grid-template-columns:1fr; }
-    .hu-tao { height:80px; }
+    .hu-tao { height:100px; }
   }
 </style>
 </head>
