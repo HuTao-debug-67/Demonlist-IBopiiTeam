@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Demonlist Leaderboard</title>
+<title>Демонлист сервера</title>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <style>
   :root {
@@ -75,14 +75,15 @@
   }
   input[type="search"]:focus, select:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,204,77,.1); }
   select { cursor:pointer; max-width:220px; }
-  .filter-btn, .export-btn {
+  .filter-btn, .export-btn, .dice-btn {
     padding:10px 16px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px;
     color:var(--text); font-size:.9rem; cursor:pointer; transition:all .2s; white-space:nowrap;
   }
-  .filter-btn:hover, .export-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .filter-btn:hover, .export-btn:hover, .dice-btn:hover { border-color:var(--accent); color:var(--accent); }
   .filter-btn.active { background:var(--accent); color:#1a0a0a; border-color:var(--accent); font-weight:700; }
   .export-btn { background:linear-gradient(90deg, var(--danger), var(--accent)); color:#1a0a0a; border:none; font-weight:700; }
   .export-btn:hover { color:#1a0a0a; box-shadow:0 0 20px var(--danger-glow); }
+  .dice-btn { font-size:1.1rem; }
 
   .podium { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px; align-items:end; }
   .podium-card { position:relative; border-radius:16px; padding:24px 16px 20px; text-align:center; background:var(--bg-card); border:2px solid var(--border); transition:all .4s cubic-bezier(.2,.8,.2,1); overflow:hidden; animation: fadeInUp .7s ease both; }
@@ -154,6 +155,8 @@
   .level-card.rank1 .level-ribbon { background:var(--gold); color:#3a2a00; }
   .level-card.rank2 .level-ribbon { background:var(--silver); color:#2a2a2a; }
   .level-card.rank3 .level-ribbon { background:var(--bronze); color:#2a1500; }
+
+  .tag { display:inline-block; padding:2px 8px; border-radius:10px; font-size:.68rem; font-weight:700; background:rgba(255,204,77,.15); color:var(--accent); margin-right:4px; margin-top:4px; text-transform:uppercase; letter-spacing:.03em; }
 
   table { width:100%; border-collapse:collapse; background:var(--bg-card); border-radius:14px; overflow:hidden; animation: fadeInUp .6s ease .4s both; }
   th { text-align:left; padding:14px 16px; font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim); background:var(--bg-hover); font-weight:600; border-bottom:1px solid var(--border); cursor:pointer; user-select:none; transition:color .2s; }
@@ -300,6 +303,13 @@
   .hall-name { flex:1; }
   .hall-val { color:var(--text-dim); font-weight:600; font-variant-numeric:tabular-nums; }
 
+  .next-block { background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; animation: fadeInUp .6s ease both; }
+  .next-block h3 { color:var(--accent); font-size:1.05rem; margin-bottom:12px; text-transform:uppercase; letter-spacing:1px; }
+  .next-list { display:flex; flex-wrap:wrap; gap:8px; }
+  .next-chip { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:8px; background:var(--bg-hover); border:1px solid var(--border); font-size:.85rem; cursor:pointer; transition:all .2s; }
+  .next-chip:hover { border-color:var(--accent); color:var(--accent); }
+  .next-chip b { color:var(--danger); }
+
   @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
   @keyframes fadeInDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
   @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
@@ -326,8 +336,8 @@
 <div class="particles" id="particles"></div>
 <div class="container">
   <header>
-    <h1>Demonlist</h1>
-    <p class="subtitle">Leaderboard</p>
+    <h1>Демонлист сервера</h1>
+    <p class="subtitle">Таблица рекордов</p>
     <div class="stats-bar" id="statsBar"></div>
     <div class="header-btns">
       <button class="refresh-btn" id="refreshBtn" title="Обновить данные">🔄</button>
@@ -337,6 +347,7 @@
   <div class="tabs">
     <button class="tab" data-tab="players">Игроки</button>
     <button class="tab" data-tab="levels">Уровни</button>
+    <button class="tab" data-tab="percent">Проценты</button>
     <button class="tab" data-tab="hall">Зал славы</button>
     <button class="tab" data-tab="feed">Лента</button>
     <button class="tab" data-tab="compare">Сравнить</button>
@@ -357,6 +368,8 @@ let onlyVerified = false;
 let searchQuery = '', levelSearchQuery = '', feedSearchQuery = '';
 let profilePlayer = null, profileLevel = null;
 let compareA = '', compareB = '';
+let levelDifficultyFilter = '';
+let levelTagFilter = '';
 
 function norm(s) {
   return String(s || '').trim().toLowerCase().replace(/[.,!?]+$/,'').trim();
@@ -368,6 +381,7 @@ function saveState() {
       currentTab, sortCol, sortDir, levelSortCol, levelSortDir, onlyVerified,
       searchQuery, levelSearchQuery, feedSearchQuery,
       profilePlayer, profileLevel, compareA, compareB,
+      levelDifficultyFilter, levelTagFilter,
       theme: document.body.classList.contains('light') ? 'light' : 'dark'
     }));
   } catch(e) {}
@@ -388,6 +402,8 @@ function loadState() {
     if (s.profileLevel) profileLevel = s.profileLevel;
     if (typeof s.compareA === 'string') compareA = s.compareA;
     if (typeof s.compareB === 'string') compareB = s.compareB;
+    if (typeof s.levelDifficultyFilter === 'string') levelDifficultyFilter = s.levelDifficultyFilter;
+    if (typeof s.levelTagFilter === 'string') levelTagFilter = s.levelTagFilter;
     if (s.theme === 'light') document.body.classList.add('light');
   } catch(e) {}
 }
@@ -431,9 +447,7 @@ function getVerifiers(levelName) {
   const target = norm(levelName);
   const list = [];
   for (const p of progressData) {
-    if (norm(p.level) === target && p.role === 'verifier' && !list.includes(p.player)) {
-      list.push(p.player);
-    }
+    if (norm(p.level) === target && p.role === 'verifier' && !list.includes(p.player)) list.push(p.player);
   }
   return list;
 }
@@ -448,10 +462,7 @@ function getPassedCount(levelName) {
 }
 
 function getHardest(playerName) {
-  const progs = progressData.filter(p =>
-    p.player === playerName &&
-    String(p.percent).trim() === '100'
-  );
+  const progs = progressData.filter(p => p.player === playerName && String(p.percent).trim() === '100');
   if (!progs.length) return null;
   let best = null;
   for (const p of progs) {
@@ -493,6 +504,28 @@ function getAvatar(playerName) {
   return p ? p.avatar : '';
 }
 
+function getPlayerRank(name) {
+  const sorted = [...playersData].sort((a,b)=>b.points-a.points);
+  return sorted.findIndex(p=>p.name===name)+1;
+}
+
+function getPrevPlayer(name) {
+  const sorted = [...playersData].sort((a,b)=>b.points-a.points);
+  const i = sorted.findIndex(p=>p.name===name);
+  return i > 0 ? sorted[i-1] : null;
+}
+
+function getSimilarPlayers(name) {
+  const myLevels = new Set(progressData.filter(p=>p.player===name).map(p=>norm(p.level)));
+  const counts = {};
+  for (const p of progressData) {
+    if (p.player === name) continue;
+    if (!myLevels.has(norm(p.level))) continue;
+    counts[p.player] = (counts[p.player]||0)+1;
+  }
+  return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,c])=>({name:n, common:c}));
+}
+
 function updateStatsBar() {
   const bar = document.getElementById('statsBar');
   if (!bar) return;
@@ -504,11 +537,18 @@ function renderControls() {
   if (currentTab === 'players') {
     c.innerHTML = `
       <input type="search" id="searchInput" placeholder="Поиск по нику..." value="${esc(searchQuery)}">
+      <button class="dice-btn" id="randomPlayerBtn" title="Случайный игрок">🎲</button>
       <button class="export-btn" id="exportBtn">📸 Скачать рейтинг картинкой</button>
     `;
     document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; saveState(); render(); });
+    document.getElementById('randomPlayerBtn').addEventListener('click', () => {
+      if (!playersData.length) return;
+      const r = playersData[Math.floor(Math.random()*playersData.length)];
+      profilePlayer = r.name; profileLevel = null; saveState(); render();
+    });
     document.getElementById('exportBtn').addEventListener('click', exportRankingPNG);
   } else if (currentTab === 'levels') {
+    const tagOptions = [...new Set(levelsData.flatMap(l => (l.tags||'').split(',').map(t=>t.trim()).filter(Boolean)))].sort();
     c.innerHTML = `
       <input type="search" id="levelSearchInput" placeholder="Поиск по уровню..." value="${esc(levelSearchQuery)}">
       <select id="levelSortSelect">
@@ -517,16 +557,31 @@ function renderControls() {
         <option value="minPercent" ${levelSortCol==='minPercent'?'selected':''}>Сортировка: мин. %</option>
         <option value="passed" ${levelSortCol==='passed'?'selected':''}>Сортировка: прошло</option>
       </select>
+      <select id="diffFilter">
+        <option value="">Сложность: все</option>
+        <option value="1-25" ${levelDifficultyFilter==='1-25'?'selected':''}>1–25</option>
+        <option value="26-50" ${levelDifficultyFilter==='26-50'?'selected':''}>26–50</option>
+        <option value="51-75" ${levelDifficultyFilter==='51-75'?'selected':''}>51–75</option>
+        <option value="76-100" ${levelDifficultyFilter==='76-100'?'selected':''}>76–100</option>
+        <option value="101-150" ${levelDifficultyFilter==='101-150'?'selected':''}>101–150</option>
+        <option value="151+" ${levelDifficultyFilter==='151+'?'selected':''}>151+</option>
+      </select>
+      <select id="tagFilter">
+        <option value="">Тег: все</option>
+        ${tagOptions.map(t=>`<option value="${esc(t)}" ${levelTagFilter===t?'selected':''}>${esc(t)}</option>`).join('')}
+      </select>
       <button class="filter-btn ${onlyVerified?'active':''}" id="verifiedFilter">Только с верифаером</button>
+      <button class="dice-btn" id="randomLevelBtn" title="Случайный уровень">🎲</button>
     `;
     document.getElementById('levelSearchInput').addEventListener('input', e => { levelSearchQuery = e.target.value; saveState(); render(); });
-    document.getElementById('levelSortSelect').addEventListener('change', e => {
-      levelSortCol = e.target.value;
-      levelSortDir = levelSortCol === 'position' ? 1 : -1;
-      saveState(); render();
-    });
-    document.getElementById('verifiedFilter').addEventListener('click', () => {
-      onlyVerified = !onlyVerified; saveState(); renderControls(); render();
+    document.getElementById('levelSortSelect').addEventListener('change', e => { levelSortCol = e.target.value; levelSortDir = levelSortCol === 'position' ? 1 : -1; saveState(); render(); });
+    document.getElementById('diffFilter').addEventListener('change', e => { levelDifficultyFilter = e.target.value; saveState(); render(); });
+    document.getElementById('tagFilter').addEventListener('change', e => { levelTagFilter = e.target.value; saveState(); render(); });
+    document.getElementById('verifiedFilter').addEventListener('click', () => { onlyVerified = !onlyVerified; saveState(); renderControls(); render(); });
+    document.getElementById('randomLevelBtn').addEventListener('click', () => {
+      if (!levelsData.length) return;
+      const r = levelsData[Math.floor(Math.random()*levelsData.length)];
+      profileLevel = r.name; profilePlayer = null; saveState(); render();
     });
   } else if (currentTab === 'feed') {
     c.innerHTML = `<input type="search" id="feedSearchInput" placeholder="Поиск по ленте (игрок/уровень)..." value="${esc(feedSearchQuery)}">`;
@@ -543,7 +598,7 @@ function renderControls() {
     document.getElementById('compareB').value = compareB;
     document.getElementById('compareA').addEventListener('change', e => { compareA = e.target.value; saveState(); render(); });
     document.getElementById('compareB').addEventListener('change', e => { compareB = e.target.value; saveState(); render(); });
-  } else if (currentTab === 'hall') {
+  } else if (currentTab === 'hall' || currentTab === 'percent') {
     c.innerHTML = '';
   }
 }
@@ -553,9 +608,15 @@ function renderPlayers() {
   data.sort((a,b) => sortCol === 'name' ? a.name.localeCompare(b.name)*sortDir : (a.points-b.points)*sortDir);
   if (!data.length) return '<div class="status">Нет данных</div>';
   const podium = data.slice(0, 3), rest = data.slice(3);
-  const medals = ['👑', '🥈', '🥉'], labels = ['1 место', '2 место', '3 место'], ribbons = ['LEGEND', 'ELITE', 'MASTER'];
+  const medals = ['👑', '🥈', '🥉'], labels = ['1 место', '2 место', '3 место'], ribbons = ['ЛЕГЕНДА', 'ЭЛИТА', 'МАСТЕР'];
   let html = '';
+
+  // "Кто следующий?" — уровни без 100%
   if (!searchQuery) {
+    const nextLevels = levelsData.filter(l => getPassedCount(l.name) === 0).slice(0, 8);
+    if (nextLevels.length) {
+      html += `<div class="next-block"><h3>🔥 Кто следующий? (уровни без 100%)</h3><div class="next-list">${nextLevels.map(l => `<span class="next-chip" data-level="${esc(l.name)}"><b>#${l.position}</b> ${esc(l.name)}</span>`).join('')}</div></div>`;
+    }
     html += '<div class="podium">' + podium.map((p, i) => {
       const h = getHardest(p.name);
       return `<div class="podium-card rank${i+1}">
@@ -586,15 +647,23 @@ function renderPlayers() {
 function renderLevels() {
   let data = levelsData.filter(l => !levelSearchQuery || l.name.toLowerCase().includes(levelSearchQuery.toLowerCase()));
   if (onlyVerified) data = data.filter(l => getVerifiers(l.name).length > 0 || l.verifier);
+  if (levelDifficultyFilter) {
+    if (levelDifficultyFilter === '151+') data = data.filter(l => l.position >= 151);
+    else {
+      const [a,b] = levelDifficultyFilter.split('-').map(Number);
+      data = data.filter(l => l.position >= a && l.position <= b);
+    }
+  }
+  if (levelTagFilter) data = data.filter(l => (l.tags||'').split(',').map(t=>t.trim()).includes(levelTagFilter));
   if (levelSortCol === 'position') data.sort((a,b) => (a.position-b.position)*levelSortDir);
   else if (levelSortCol === 'points') data.sort((a,b) => (a.points-b.points)*levelSortDir);
   else if (levelSortCol === 'minPercent') data.sort((a,b) => String(a.minPercent).localeCompare(String(b.minPercent))*levelSortDir);
   else if (levelSortCol === 'passed') data.sort((a,b) => getPassedCount(a.name) - getPassedCount(b.name));
   if (!data.length) return '<div class="status">Нет данных</div>';
   const podium = data.slice(0, 3), rest = data.slice(3);
-  const medals = ['👑', '🥈', '🥉'], labels = ['1 место', '2 место', '3 место'], ribbons = ['LEGEND', 'ELITE', 'MASTER'];
+  const medals = ['👑', '🥈', '🥉'], labels = ['1 место', '2 место', '3 место'], ribbons = ['ЛЕГЕНДА', 'ЭЛИТА', 'МАСТЕР'];
   let html = '';
-  if (!levelSearchQuery && !onlyVerified) {
+  if (!levelSearchQuery && !onlyVerified && !levelDifficultyFilter && !levelTagFilter) {
     html += '<div class="level-podium">' + podium.map((l, i) => {
       const vs = getVerifiers(l.name);
       const vt = vs.length ? vs.join(', ') : (l.verifier || '—');
@@ -607,6 +676,7 @@ function renderLevels() {
         <div class="level-verifier">Верифаер: <b>${esc(vt)}</b></div>
         ${l.minPercent ? `<div class="level-minpercent">Мин. %: ${esc(l.minPercent)}</div>` : ''}
         <div class="level-minpercent">Прошло: ${getPassedCount(l.name)}</div>
+        ${l.tags ? `<div>${l.tags.split(',').map(t=>`<span class="tag">${esc(t.trim())}</span>`).join('')}</div>` : ''}
       </div>`;
     }).join('') + '</div>';
   }
@@ -616,6 +686,7 @@ function renderLevels() {
     <th style="text-align:right">Мин. %</th>
     <th>Верифаер</th>
     <th style="text-align:right">Прошло</th>
+    <th>Теги</th>
   </tr></thead><tbody>${rest.map((l,i)=>{
     const vs = getVerifiers(l.name);
     const vt = vs.length ? vs.join(', ') : (l.verifier || '—');
@@ -626,25 +697,33 @@ function renderLevels() {
     <td style="text-align:right;color:var(--text-dim)">${l.minPercent || '—'}</td>
     <td class="verifier-cell">${esc(vt)}</td>
     <td style="text-align:right;color:var(--text-dim)">${getPassedCount(l.name)}</td>
+    <td>${l.tags ? l.tags.split(',').map(t=>`<span class="tag">${esc(t.trim())}</span>`).join('') : '—'}</td>
   </tr>`;
   }).join('')}</tbody></table>`;
   return html;
+}
+
+function renderPercentTop() {
+  const counts = {};
+  for (const p of progressData) {
+    const t = getType(p);
+    if (t === 'Лист-Процент') counts[p.player] = (counts[p.player]||0)+1;
+  }
+  const list = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  if (!list.length) return '<div class="status">Пока нет лист-процентов</div>';
+  return `<table><thead><tr><th>#</th><th>Игрок</th><th style="text-align:right">Лист-процентов</th></tr></thead><tbody>${list.map(([n,c],i)=>`<tr style="animation-delay:${i*0.02}s"><td class="rank">${i+1}</td><td><span class="player-link" data-player="${esc(n)}">${esc(n)}</span></td><td class="points">${c}</td></tr>`).join('')}</tbody></table>`;
 }
 
 function renderHall() {
   const topPlayers = [...playersData].sort((a,b)=>b.points-a.points).slice(0,10);
   const topLevels = [...levelsData].sort((a,b)=>b.points-a.points).slice(0,10);
   const verifierCounts = {};
-  for (const p of progressData) {
-    if (p.role === 'verifier') verifierCounts[p.player] = (verifierCounts[p.player]||0)+1;
-  }
+  for (const p of progressData) if (p.role === 'verifier') verifierCounts[p.player] = (verifierCounts[p.player]||0)+1;
   const topVerifiers = Object.entries(verifierCounts).sort((a,b)=>b[1]-a[1]).slice(0,10);
   const victorCounts = {};
-  for (const p of progressData) {
-    if (p.role === 'victor') victorCounts[p.player] = (victorCounts[p.player]||0)+1;
-  }
+  for (const p of progressData) if (p.role === 'victor') victorCounts[p.player] = (victorCounts[p.player]||0)+1;
   const topVictors = Object.entries(victorCounts).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  const mostPassed = [...levelsData].map(l=>({name:l.name, cnt:getPassedCount(l.name), pos:l.position})).sort((a,b)=>b.cnt-a.cnt).slice(0,10);
+  const mostPassed = [...levelsData].map(l=>({name:l.name, cnt:getPassedCount(l.name)})).sort((a,b)=>b.cnt-a.cnt).slice(0,10);
   const block = (title, icon, items, valFn, linkFn) => `
     <div class="hall-block">
       <h3>${icon} ${title}</h3>
@@ -738,13 +817,14 @@ function renderLevelProfile(name) {
 
     <div class="level-view-header">
       <div class="lv-top">
-        <div><div class="lv-pos">#${lvl.position}<span>Position</span></div></div>
+        <div><div class="lv-pos">#${lvl.position}<span>Позиция</span></div></div>
         <div style="flex:1;text-align:center;">
           <div class="lv-title">${esc(lvl.name)}</div>
-          <div class="lv-subtitle">Extreme Demon</div>
-          <div class="lv-badge">⚠ EXTRIM STYLE ⚠</div>
+          <div class="lv-subtitle">Экстрим-демон</div>
+          <div class="lv-badge">⚠ ЭКСТРИМ СТИЛЬ ⚠</div>
+          ${lvl.tags ? `<div style="margin-top:8px;">${lvl.tags.split(',').map(t=>`<span class="tag">${esc(t.trim())}</span>`).join('')}</div>` : ''}
         </div>
-        <div class="lv-points-big">${lvl.points.toLocaleString('ru-RU')}<span>Points for 100%</span></div>
+        <div class="lv-points-big">${lvl.points.toLocaleString('ru-RU')}<span>Очков за 100%</span></div>
       </div>
     </div>
 
@@ -754,7 +834,7 @@ function renderLevelProfile(name) {
       <div class="verifier-info">
         <div class="verifier-label">★ Верифаер уровня ★</div>
         <div class="verifier-name" data-player="${esc(primaryVerifier)}">${esc(primaryVerifier)}</div>
-        <div class="verifier-role">${verifiers.length > 1 ? 'Верифаеры: ' + verifiers.map(esc).join(', ') : 'Official Verifier'}</div>
+        <div class="verifier-role">${verifiers.length > 1 ? 'Верифаеры: ' + verifiers.map(esc).join(', ') : 'Официальный верифаер'}</div>
       </div>
       ${lvl.minPercent ? `<div style="text-align:right;position:relative;z-index:2;"><div style="font-size:.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;">Мин. %</div><div style="font-size:1.4rem;font-weight:800;color:var(--accent);">${esc(lvl.minPercent)}</div></div>` : ''}
     </div>
@@ -797,7 +877,10 @@ function renderProfile(name) {
   const h = getHardest(name);
   const verified = progs.filter(p => p.role === 'verifier').length;
   const victored = progs.filter(p => p.role === 'victor').length;
-  const rank = playersData.slice().sort((a,b)=>b.points-a.points).findIndex(p=>p.name===name)+1;
+  const rank = getPlayerRank(name);
+  const prev = getPrevPlayer(name);
+  const diff = prev ? (prev.points - player.points) : 0;
+  const similar = getSimilarPlayers(name);
   const badges = [];
   if (rank === 1) badges.push('<span class="badge gold">👑 #1</span>');
   if (rank === 2) badges.push('<span class="badge silver">🥈 #2</span>');
@@ -819,7 +902,10 @@ function renderProfile(name) {
       <div class="profile-stat"><div class="profile-stat-label">Хардест</div><div class="profile-stat-value accent">${h ? esc(h.name) + ' (#'+h.position+')' : '—'}</div></div>
       <div class="profile-stat"><div class="profile-stat-label">Верифаер</div><div class="profile-stat-value">${verified}</div></div>
       <div class="profile-stat"><div class="profile-stat-label">Виктор</div><div class="profile-stat-value">${victored}</div></div>
+      <div class="profile-stat"><div class="profile-stat-label">Место в рейтинге</div><div class="profile-stat-value accent">#${rank}</div></div>
+      <div class="profile-stat"><div class="profile-stat-label">До следующего места</div><div class="profile-stat-value">${prev ? diff.toLocaleString('ru-RU') + ' очков до #'+(rank-1) : '—'}</div></div>
     </div>
+    ${similar.length ? `<div class="next-block"><h3>🤝 Похожие игроки</h3><div class="next-list">${similar.map(s=>`<span class="next-chip player-link" data-player="${esc(s.name)}">${esc(s.name)} (${s.common} общих)</span>`).join('')}</div></div>` : ''}
     <table><thead><tr><th>Уровень</th><th>Процент</th><th>Роль</th><th style="text-align:right">Очки</th><th style="text-align:center">Видео</th></tr></thead>
     <tbody>${progs.length ? progs.map((p,i)=>`<tr style="animation-delay:${0.1+i*0.03}s">
       <td><span class="level-link" data-level="${esc(p.level)}">${esc(p.level)}</span></td><td>${p.percent}%</td>
@@ -835,7 +921,7 @@ function attachLinks() {
       if (el.dataset.player && el.dataset.player !== '—') { profilePlayer = el.dataset.player; profileLevel = null; saveState(); render(); }
     });
   });
-  document.querySelectorAll('.level-link, .level-card').forEach(el => {
+  document.querySelectorAll('.level-link, .level-card, .next-chip[data-level]').forEach(el => {
     el.addEventListener('click', () => {
       if (el.dataset.level) { profileLevel = el.dataset.level; profilePlayer = null; saveState(); render(); }
     });
@@ -870,6 +956,7 @@ function render() {
   }
   if (currentTab === 'players') c.innerHTML = renderPlayers();
   else if (currentTab === 'levels') c.innerHTML = renderLevels();
+  else if (currentTab === 'percent') c.innerHTML = renderPercentTop();
   else if (currentTab === 'hall') c.innerHTML = renderHall();
   else if (currentTab === 'feed') c.innerHTML = renderFeed();
   else if (currentTab === 'compare') c.innerHTML = renderCompare();
@@ -885,9 +972,7 @@ async function exportRankingPNG() {
     link.download = 'demonlist-ranking.png';
     link.href = canvas.toDataURL('image/png');
     link.click();
-  } catch (e) {
-    alert('Не удалось создать картинку: ' + e.message);
-  }
+  } catch (e) { alert('Не удалось создать картинку: ' + e.message); }
 }
 
 async function reloadData() {
@@ -900,11 +985,7 @@ async function reloadData() {
       loadCSV(PROGRESS_CSV_URL)
     ]);
     playersData = pr.slice(1).filter(r => r[0] && r[0].trim())
-      .map(r => ({
-        name: r[0].trim(),
-        points: parseFloat(String(r[1]).replace(',','.')) || 0,
-        avatar: r[4] ? String(r[4]).trim() : ''
-      }));
+      .map(r => ({ name: r[0].trim(), points: parseFloat(String(r[1]).replace(',','.')) || 0, avatar: r[4] ? String(r[4]).trim() : '' }));
     levelsData = lr.slice(1).filter(r => r[1] && r[1].trim())
       .map(r => ({
         position: parseInt(r[0]) || 0,
@@ -912,7 +993,8 @@ async function reloadData() {
         points: parseFloat(String(r[2]).replace(',','.')) || 0,
         minPercent: r[3] ? String(r[3]).trim() : '',
         verifier: r[4] ? String(r[4]).trim() : '',
-        video: r[5] ? String(r[5]).trim() : ''
+        video: r[5] ? String(r[5]).trim() : '',
+        tags: r[6] ? String(r[6]).trim() : ''
       }));
     progressData = gr.slice(1).filter(r => r[0] && r[0].trim())
       .map(r => {
