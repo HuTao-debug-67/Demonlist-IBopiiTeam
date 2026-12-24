@@ -13,6 +13,14 @@
     --verifier:#ffcc4d; --victor:#4dff88;
     --danger:#ff4d6d; --danger-glow:rgba(255,77,109,.5);
   }
+  body.light {
+    --bg:#f4f4f8; --bg-card:#ffffff; --bg-hover:#f0f0f5;
+    --text:#1a1a2e; --text-dim:#6a6a7a;
+    --accent:#d4a017; --border:#e0e0ea;
+    --gold:#d4a017; --silver:#8a8a8a; --bronze:#a0522d;
+    --verifier:#d4a017; --victor:#1a8a4a;
+    --danger:#d43a5a; --danger-glow:rgba(212,58,90,.35);
+  }
   * { box-sizing:border-box; margin:0; padding:0; }
 
   body {
@@ -21,6 +29,11 @@
     background: linear-gradient(rgba(0,0,0,.65), rgba(0,0,0,.65)), url('bg.jpg') center/cover no-repeat fixed;
     background-color: #0a0a0f;
     position: relative; overflow-x: hidden;
+    transition: background-color .3s, color .3s;
+  }
+  body.light {
+    background: linear-gradient(rgba(255,255,255,.85), rgba(255,255,255,.85)), url('bg.jpg') center/cover no-repeat fixed;
+    background-color: #f4f4f8;
   }
 
   .particles { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; overflow:hidden; }
@@ -29,23 +42,42 @@
 
   .container { max-width:1100px; margin:0 auto; position:relative; z-index:1; }
 
-  header { text-align:center; margin-bottom:32px; padding:24px 0; position:relative; animation: fadeInDown .8s ease; }
+  header { text-align:center; margin-bottom:24px; padding:24px 0; position:relative; animation: fadeInDown .8s ease; }
   header::after { content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:80px; height:2px; background:linear-gradient(90deg,transparent,var(--accent),transparent); animation: lineGrow 1.2s ease; }
   @keyframes lineGrow { from { width:0; opacity:0; } to { width:80px; opacity:1; } }
 
   h1 { font-size:2.6rem; color:var(--accent); text-shadow:0 0 30px rgba(255,204,77,.4); margin-bottom:6px; letter-spacing:1px; animation: glowPulse 3s ease-in-out infinite; }
   @keyframes glowPulse { 0%, 100% { text-shadow:0 0 30px rgba(255,204,77,.4); } 50% { text-shadow:0 0 50px rgba(255,204,77,.8), 0 0 80px rgba(255,204,77,.3); } }
   .subtitle { color:var(--text-dim); font-size:.95rem; letter-spacing:2px; text-transform:uppercase; }
+  .stats-bar { display:flex; gap:20px; justify-content:center; margin-top:12px; flex-wrap:wrap; font-size:.85rem; color:var(--text-dim); }
+  .stats-bar b { color:var(--accent); font-weight:700; }
 
-  .tabs { display:flex; gap:4px; margin-bottom:20px; border-bottom:1px solid var(--border); animation: fadeIn .8s ease .2s both; }
+  .theme-btn {
+    position:absolute; top:24px; right:0; background:var(--bg-card); border:1px solid var(--border);
+    color:var(--text); width:40px; height:40px; border-radius:50%; cursor:pointer; font-size:1.1rem;
+    transition:all .2s; z-index:5;
+  }
+  .theme-btn:hover { border-color:var(--accent); transform:rotate(20deg); }
+
+  .tabs { display:flex; gap:4px; margin-bottom:20px; border-bottom:1px solid var(--border); animation: fadeIn .8s ease .2s both; flex-wrap:wrap; }
   .tab { padding:12px 22px; background:none; border:none; color:var(--text-dim); font-size:1rem; cursor:pointer; border-bottom:2px solid transparent; transition:all .2s; font-weight:500; position:relative; }
   .tab:hover { color:var(--text); }
   .tab.active { color:var(--accent); border-bottom-color:var(--accent); }
   .tab.active::after { content:''; position:absolute; bottom:-1px; left:0; right:0; height:2px; background:var(--accent); box-shadow:0 0 10px var(--accent); }
 
-  .controls { margin-bottom:16px; animation: fadeIn .8s ease .3s both; }
-  input[type="search"] { width:100%; padding:12px 18px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:.95rem; transition:all .2s; }
-  input[type="search"]:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,204,77,.1); }
+  .controls { margin-bottom:16px; animation: fadeIn .8s ease .3s both; display:flex; gap:10px; flex-wrap:wrap; }
+  input[type="search"], select {
+    padding:10px 16px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px;
+    color:var(--text); font-size:.95rem; transition:all .2s; flex:1; min-width:200px;
+  }
+  input[type="search"]:focus, select:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,204,77,.1); }
+  select { cursor:pointer; max-width:220px; }
+  .filter-btn {
+    padding:10px 16px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px;
+    color:var(--text); font-size:.9rem; cursor:pointer; transition:all .2s; white-space:nowrap;
+  }
+  .filter-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .filter-btn.active { background:var(--accent); color:#1a0a0a; border-color:var(--accent); font-weight:700; }
 
   .podium { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px; align-items:end; }
   .podium-card { position:relative; border-radius:16px; padding:24px 16px 20px; text-align:center; background:var(--bg-card); border:2px solid var(--border); transition:all .4s cubic-bezier(.2,.8,.2,1); overflow:hidden; animation: fadeInUp .7s ease both; }
@@ -157,6 +189,15 @@
   .profile-stat-value.accent { color:var(--accent); }
   .verifier-cell { color:var(--text-dim); font-size:.9rem; }
 
+  .badges { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .badge { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:20px; font-size:.78rem; font-weight:700; border:1px solid var(--border); background:var(--bg-card); }
+  .badge.gold { border-color:var(--gold); color:var(--gold); }
+  .badge.silver { border-color:var(--silver); color:var(--silver); }
+  .badge.bronze { border-color:var(--bronze); color:var(--bronze); }
+  .badge.accent { border-color:var(--accent); color:var(--accent); }
+  .badge.verifier { border-color:var(--verifier); color:var(--verifier); }
+  .badge.victor { border-color:var(--victor); color:var(--victor); }
+
   .level-view-header {
     position:relative; border-radius:18px; padding:32px 28px; margin-bottom:24px;
     background:linear-gradient(135deg, #1a0a0a 0%, #0a0a0f 50%, #1a0a0a 100%);
@@ -165,6 +206,7 @@
     animation: dangerPulse 2.5s ease-in-out infinite, fadeInDown .6s ease;
     overflow:hidden;
   }
+  body.light .level-view-header { background:linear-gradient(135deg, #fff0f0 0%, #ffffff 50%, #fff0f0 100%); }
   .level-view-header::before {
     content:''; position:absolute; top:0; left:0; right:0; height:3px;
     background:linear-gradient(90deg, transparent, var(--danger), var(--accent), var(--danger), transparent);
@@ -183,7 +225,7 @@
   .lv-top { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; position:relative; z-index:2; }
   .lv-pos { font-size:2.4rem; font-weight:900; color:var(--danger); text-shadow:0 0 20px var(--danger-glow); line-height:1; font-family:'Arial Black', Impact, sans-serif; letter-spacing:-1px; }
   .lv-pos span { font-size:.9rem; color:var(--text-dim); font-weight:600; display:block; letter-spacing:2px; text-transform:uppercase; margin-top:4px; }
-  .lv-title { font-size:2rem; font-weight:800; color:#fff; text-shadow:0 0 25px rgba(255,255,255,.3); margin-bottom:6px; letter-spacing:.5px; }
+  .lv-title { font-size:2rem; font-weight:800; color:var(--text); text-shadow:0 0 25px rgba(255,255,255,.3); margin-bottom:6px; letter-spacing:.5px; }
   .lv-subtitle { color:var(--text-dim); font-size:.85rem; text-transform:uppercase; letter-spacing:2px; }
   .lv-badge { display:inline-block; padding:4px 14px; border-radius:20px; background:linear-gradient(90deg, var(--danger), var(--accent)); color:#1a0a0a; font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:1.5px; box-shadow:0 0 20px var(--danger-glow); margin-top:8px; }
   .lv-points-big { font-size:2.2rem; font-weight:900; color:var(--accent); text-shadow:0 0 25px rgba(255,204,77,.6); font-variant-numeric:tabular-nums; text-align:right; }
@@ -197,6 +239,7 @@
     animation: verifierPulse 2.5s ease-in-out infinite, fadeInUp .6s ease .1s both;
     overflow:hidden; display:flex; align-items:center; gap:20px; flex-wrap:wrap;
   }
+  body.light .verifier-frame { background:linear-gradient(135deg, #fff8e6 0%, #ffffff 50%, #fff8e6 100%); }
   @keyframes verifierPulse {
     0%, 100% { box-shadow: 0 0 35px rgba(255,204,77,.4), inset 0 0 50px rgba(255,204,77,.08); }
     50% { box-shadow: 0 0 60px rgba(255,204,77,.75), inset 0 0 70px rgba(255,204,77,.15); }
@@ -214,7 +257,7 @@
   .verifier-crown { font-size:3rem; filter:drop-shadow(0 0 15px rgba(255,215,0,.9)); animation: medalFloat 2.5s ease-in-out infinite; flex-shrink:0; }
   .verifier-info { flex:1; min-width:200px; position:relative; z-index:2; }
   .verifier-label { font-size:.72rem; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); font-weight:800; margin-bottom:6px; }
-  .verifier-name { font-size:1.7rem; font-weight:900; color:#fff; text-shadow:0 0 20px rgba(255,204,77,.6); cursor:pointer; transition:color .2s; letter-spacing:.5px; }
+  .verifier-name { font-size:1.7rem; font-weight:900; color:var(--text); text-shadow:0 0 20px rgba(255,204,77,.6); cursor:pointer; transition:color .2s; letter-spacing:.5px; }
   .verifier-name:hover { color:var(--accent); }
   .verifier-role { display:inline-block; margin-top:8px; padding:3px 12px; border-radius:4px; background:rgba(255,204,77,.2); color:var(--accent); font-size:.7rem; font-weight:800; text-transform:uppercase; letter-spacing:1px; border:1px solid rgba(255,204,77,.4); }
   .verifier-avatar { width:72px; height:72px; border-radius:50%; object-fit:cover; border:3px solid var(--accent); box-shadow:0 0 25px rgba(255,204,77,.7); flex-shrink:0; position:relative; z-index:2; }
@@ -222,6 +265,9 @@
   .completions-title { font-size:1.1rem; font-weight:700; color:var(--text); margin-bottom:12px; padding-left:12px; border-left:3px solid var(--danger); text-transform:uppercase; letter-spacing:1px; }
   .completion-role { text-align:center; }
   .completion-points { text-align:right; font-weight:700; color:var(--accent); }
+
+  .compare-selects { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px; }
+  .compare-vs { text-align:center; color:var(--accent); font-weight:800; font-size:1.2rem; margin-bottom:12px; }
 
   @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
   @keyframes fadeInDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
@@ -239,6 +285,8 @@
     .lv-top { flex-direction:column; }
     .lv-points-big { text-align:left; }
     .verifier-frame { flex-direction:column; text-align:center; }
+    .compare-selects { grid-template-columns:1fr; }
+    .theme-btn { top:8px; right:8px; }
   }
 </style>
 </head>
@@ -248,14 +296,16 @@
   <header>
     <h1>Demonlist</h1>
     <p class="subtitle">Leaderboard</p>
+    <div class="stats-bar" id="statsBar"></div>
+    <button class="theme-btn" id="themeBtn" title="Переключить тему">🌙</button>
   </header>
   <div class="tabs">
     <button class="tab active" data-tab="players">Игроки</button>
     <button class="tab" data-tab="levels">Уровни</button>
+    <button class="tab" data-tab="feed">Лента</button>
+    <button class="tab" data-tab="compare">Сравнить</button>
   </div>
-  <div class="controls">
-    <input type="search" id="search" placeholder="Поиск по нику или названию...">
-  </div>
+  <div class="controls" id="controls"></div>
   <div id="content"><div class="status">Загрузка...</div></div>
 </div>
 
@@ -266,7 +316,11 @@ const PROGRESS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQrGH6
 
 let playersData = [], levelsData = [], progressData = [];
 let currentTab = 'players', sortCol = 'points', sortDir = -1;
-let searchQuery = '', profilePlayer = null, profileLevel = null;
+let levelSortCol = 'position', levelSortDir = 1;
+let onlyVerified = false;
+let searchQuery = '', levelSearchQuery = '', feedSearchQuery = '';
+let profilePlayer = null, profileLevel = null;
+let compareA = '', compareB = '';
 
 function norm(s) {
   return String(s || '').trim().toLowerCase().replace(/[.,!?]+$/,'').trim();
@@ -319,7 +373,6 @@ function getVerifiers(levelName) {
   return list;
 }
 
-// Хардест — только 100%
 function getHardest(playerName) {
   const progs = progressData.filter(p =>
     p.player === playerName &&
@@ -335,21 +388,18 @@ function getHardest(playerName) {
   return best;
 }
 
-// Проверка зачёта лист-процента по minPercent из «Уровней» (ИЛИ)
 function isListPercentValid(percent, levelName) {
   const lvl = levelsData.find(l => norm(l.name) === norm(levelName));
   if (!lvl || !lvl.minPercent) return false;
   const p = parseFloat(String(percent).replace(',','.'));
   if (isNaN(p)) return false;
   const raw = String(lvl.minPercent).trim();
-  // Диапазон вида 35-100
   const rangeMatch = raw.match(/(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)/);
   if (rangeMatch) {
     const lo = parseFloat(rangeMatch[1].replace(',','.'));
     const hi = parseFloat(rangeMatch[2].replace(',','.'));
     if (p >= lo && p <= hi) return true;
   }
-  // Просто число вида 65
   const numMatch = raw.match(/\d+(?:[.,]\d+)?/);
   if (numMatch) {
     const min = parseFloat(numMatch[0].replace(',','.'));
@@ -358,7 +408,6 @@ function isListPercentValid(percent, levelName) {
   return false;
 }
 
-// Определяет тип прохождения: 100% / Лист-Процент / Не зачёт
 function getType(p) {
   if (String(p.percent).trim() === '100') return '100%';
   if (isListPercentValid(p.percent, p.level)) return 'Лист-Процент';
@@ -368,6 +417,56 @@ function getType(p) {
 function getAvatar(playerName) {
   const p = playersData.find(x => x.name === playerName);
   return p ? p.avatar : '';
+}
+
+function updateStatsBar() {
+  const bar = document.getElementById('statsBar');
+  if (!bar) return;
+  bar.innerHTML = `<span><b>${levelsData.length}</b> уровней</span> · <span><b>${playersData.length}</b> игроков</span> · <span><b>${progressData.length}</b> прохождений</span>`;
+}
+
+function renderControls() {
+  const c = document.getElementById('controls');
+  if (currentTab === 'players') {
+    c.innerHTML = `<input type="search" id="searchInput" placeholder="Поиск по нику..." value="${esc(searchQuery)}">`;
+    document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; render(); });
+  } else if (currentTab === 'levels') {
+    c.innerHTML = `
+      <input type="search" id="levelSearchInput" placeholder="Поиск по уровню..." value="${esc(levelSearchQuery)}">
+      <select id="levelSortSelect">
+        <option value="position" ${levelSortCol==='position'?'selected':''}>Сортировка: позиция</option>
+        <option value="points" ${levelSortCol==='points'?'selected':''}>Сортировка: очки</option>
+        <option value="minPercent" ${levelSortCol==='minPercent'?'selected':''}>Сортировка: мин. %</option>
+      </select>
+      <button class="filter-btn ${onlyVerified?'active':''}" id="verifiedFilter">Только с верифаером</button>
+    `;
+    document.getElementById('levelSearchInput').addEventListener('input', e => { levelSearchQuery = e.target.value; render(); });
+    document.getElementById('levelSortSelect').addEventListener('change', e => {
+      levelSortCol = e.target.value;
+      levelSortDir = levelSortCol === 'position' ? 1 : -1;
+      render();
+    });
+    document.getElementById('verifiedFilter').addEventListener('click', () => {
+      onlyVerified = !onlyVerified;
+      renderControls();
+      render();
+    });
+  } else if (currentTab === 'feed') {
+    c.innerHTML = `<input type="search" id="feedSearchInput" placeholder="Поиск по ленте (игрок/уровень)..." value="${esc(feedSearchQuery)}">`;
+    document.getElementById('feedSearchInput').addEventListener('input', e => { feedSearchQuery = e.target.value; render(); });
+  } else if (currentTab === 'compare') {
+    const options = playersData.map(p => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('');
+    c.innerHTML = `
+      <div class="compare-selects">
+        <select id="compareA"><option value="">— Игрок 1 —</option>${options}</select>
+        <select id="compareB"><option value="">— Игрок 2 —</option>${options}</select>
+      </div>
+    `;
+    document.getElementById('compareA').value = compareA;
+    document.getElementById('compareB').value = compareB;
+    document.getElementById('compareA').addEventListener('change', e => { compareA = e.target.value; render(); });
+    document.getElementById('compareB').addEventListener('change', e => { compareB = e.target.value; render(); });
+  }
 }
 
 function renderPlayers() {
@@ -392,8 +491,8 @@ function renderPlayers() {
     }).join('') + '</div>';
   }
   html += `<table><thead><tr>
-    <th>#</th><th data-sort="name">Игрок</th>
-    <th data-sort="points" style="text-align:right">Очки</th>
+    <th>#</th><th>Игрок</th>
+    <th style="text-align:right">Очки</th>
   </tr></thead><tbody>${rest.map((p,i)=>{
     const r = i+4; const h = getHardest(p.name);
     return `<tr style="animation-delay:${0.4 + i*0.02}s"><td class="rank">${r}</td>
@@ -406,12 +505,16 @@ function renderPlayers() {
 }
 
 function renderLevels() {
-  let data = levelsData.filter(l => !searchQuery || l.name.toLowerCase().includes(searchQuery.toLowerCase()));
+  let data = levelsData.filter(l => !levelSearchQuery || l.name.toLowerCase().includes(levelSearchQuery.toLowerCase()));
+  if (onlyVerified) data = data.filter(l => getVerifiers(l.name).length > 0 || l.verifier);
+  if (levelSortCol === 'position') data.sort((a,b) => (a.position-b.position)*levelSortDir);
+  else if (levelSortCol === 'points') data.sort((a,b) => (a.points-b.points)*levelSortDir);
+  else if (levelSortCol === 'minPercent') data.sort((a,b) => String(a.minPercent).localeCompare(String(b.minPercent))*levelSortDir);
   if (!data.length) return '<div class="status">Нет данных</div>';
   const podium = data.slice(0, 3), rest = data.slice(3);
   const medals = ['👑', '🥈', '🥉'], labels = ['1 место', '2 место', '3 место'], ribbons = ['LEGEND', 'ELITE', 'MASTER'];
   let html = '';
-  if (!searchQuery) {
+  if (!levelSearchQuery && !onlyVerified) {
     html += '<div class="level-podium">' + podium.map((l, i) => {
       const vs = getVerifiers(l.name);
       const vt = vs.length ? vs.join(', ') : (l.verifier || '—');
@@ -443,6 +546,70 @@ function renderLevels() {
   </tr>`;
   }).join('')}</tbody></table>`;
   return html;
+}
+
+function renderFeed() {
+  let data = [...progressData];
+  if (feedSearchQuery) {
+    const q = feedSearchQuery.toLowerCase();
+    data = data.filter(p => p.player.toLowerCase().includes(q) || p.level.toLowerCase().includes(q));
+  }
+  // сортируем по дате (если есть), иначе по порядку строк (последние сверху)
+  data.sort((a,b) => {
+    if (a.date && b.date) return String(b.date).localeCompare(String(a.date));
+    return 0;
+  });
+  if (!data.length) return '<div class="status">Нет прохождений</div>';
+  return `<table><thead><tr>
+    <th>Игрок</th><th>Уровень</th><th>Процент</th><th style="text-align:center">Роль</th>
+    <th style="text-align:right">Очки</th><th style="text-align:right">Дата</th>
+  </tr></thead><tbody>${data.slice(0, 200).map((p,i)=>`<tr style="animation-delay:${i*0.01}s">
+    <td>${getAvatar(p.player) ? `<img class="row-avatar" src="${esc(getAvatar(p.player))}" alt="">` : ''}<span class="player-link" data-player="${esc(p.player)}">${esc(p.player)}</span></td>
+    <td><span class="level-link" data-level="${esc(p.level)}">${esc(p.level)}</span></td>
+    <td>${p.percent}%</td>
+    <td class="completion-role">${p.role ? `<span class="role ${p.role}">${p.role === 'verifier' ? 'верифаер' : 'виктор'}</span>` : '—'}</td>
+    <td class="points">${p.points.toLocaleString('ru-RU')}</td>
+    <td style="text-align:right;color:var(--text-dim);font-size:.85rem;">${esc(p.date || '—')}</td>
+  </tr>`).join('')}</tbody></table>`;
+}
+
+function renderCompare() {
+  if (!compareA || !compareB) {
+    return '<div class="status">Выбери двух игроков в выпадающих списках выше</div>';
+  }
+  const pa = playersData.find(p => p.name === compareA);
+  const pb = playersData.find(p => p.name === compareB);
+  if (!pa || !pb) return '<div class="status">Игрок не найден</div>';
+  const allLevels = [...new Set([...progressData.filter(p=>p.player===compareA).map(p=>p.level), ...progressData.filter(p=>p.player===compareB).map(p=>p.level)])];
+  const rows = allLevels.map(lvl => {
+    const a = progressData.find(p => p.player === compareA && norm(p.level) === norm(lvl));
+    const b = progressData.find(p => p.player === compareB && norm(p.level) === norm(lvl));
+    return { lvl, a, b };
+  }).sort((x,y) => {
+    const la = levelsData.find(l => norm(l.name) === norm(x.lvl));
+    const lb = levelsData.find(l => norm(l.name) === norm(y.lvl));
+    return (la?.position||999) - (lb?.position||999);
+  });
+  return `
+    <div class="profile-header">
+      <div><div class="profile-name">${esc(pa.name)}</div><div style="color:var(--text-dim);font-size:.9rem;">${pa.points.toLocaleString('ru-RU')} очков</div></div>
+      <div class="compare-vs">VS</div>
+      <div style="text-align:right;"><div class="profile-name">${esc(pb.name)}</div><div style="color:var(--text-dim);font-size:.9rem;">${pb.points.toLocaleString('ru-RU')} очков</div></div>
+    </div>
+    <table><thead><tr>
+      <th>Уровень</th><th style="text-align:center">${esc(pa.name)}</th><th style="text-align:center">${esc(pb.name)}</th><th style="text-align:center">Кто лучше</th>
+    </tr></thead><tbody>${rows.length ? rows.map((r,i)=>{
+      const aP = r.a ? parseFloat(r.a.percent)||0 : 0;
+      const bP = r.b ? parseFloat(r.b.percent)||0 : 0;
+      const winner = aP > bP ? 'A' : bP > aP ? 'B' : '=';
+      return `<tr style="animation-delay:${i*0.02}s">
+        <td><span class="level-link" data-level="${esc(r.lvl)}">${esc(r.lvl)}</span></td>
+        <td style="text-align:center;color:${winner==='A'?'var(--victor)':'var(--text)'};font-weight:${winner==='A'?'700':'400'}">${r.a ? r.a.percent+'%' : '—'}</td>
+        <td style="text-align:center;color:${winner==='B'?'var(--victor)':'var(--text)'};font-weight:${winner==='B'?'700':'400'}">${r.b ? r.b.percent+'%' : '—'}</td>
+        <td style="text-align:center">${winner==='='?'🤝':winner==='A'?'🟢 '+esc(pa.name):'🟢 '+esc(pb.name)}</td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="4" class="status">Нет общих уровней</td></tr>'}</tbody></table>
+  `;
 }
 
 function renderLevelProfile(name) {
@@ -481,16 +648,31 @@ function renderLevelProfile(name) {
     </div>
 
     <div class="completions-title">Прохождения (${progs.length})</div>
+    <input type="search" id="completionSearch" placeholder="Найти игрока..." style="width:100%;padding:10px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;color:var(--text);margin-bottom:12px;">
     <table><thead><tr>
       <th>Игрок</th><th>Процент</th><th style="text-align:center">Тип</th>
       <th style="text-align:right">Очки</th>
-    </tr></thead><tbody>${progs.length ? progs.map((p,i)=>`<tr style="animation-delay:${0.1+i*0.03}s">
-      <td>${getAvatar(p.player) ? `<img class="row-avatar" src="${esc(getAvatar(p.player))}" alt="">` : ''}<span class="player-link" data-player="${esc(p.player)}">${esc(p.player)}</span></td>
-      <td>${p.percent}%</td>
-      <td class="completion-role"><span class="role ${getType(p)==='100%'?'verifier':getType(p)==='Лист-Процент'?'victor':''}">${esc(getType(p))}</span></td>
-      <td class="completion-points">${p.points.toLocaleString('ru-RU')}</td>
-    </tr>`).join('') : '<tr><td colspan="4" class="status">Нет прохождений</td></tr>'}</tbody></table>
+    </tr></thead><tbody id="completionBody"></tbody></table>
   `;
+}
+
+function fillCompletionBody() {
+  const input = document.getElementById('completionSearch');
+  if (!input) return;
+  const body = document.getElementById('completionBody');
+  if (!body) return;
+  const lvl = levelsData.find(l => norm(l.name) === norm(profileLevel));
+  let progs = progressData.filter(p => norm(p.level) === norm(lvl.name) && p.percent !== '');
+  const q = input.value.toLowerCase();
+  if (q) progs = progs.filter(p => p.player.toLowerCase().includes(q));
+  progs.sort((a,b) => (b.points - a.points) || (parseFloat(b.percent) - parseFloat(a.percent)));
+  body.innerHTML = progs.length ? progs.map((p,i)=>`<tr style="animation-delay:${0.1+i*0.03}s">
+    <td>${getAvatar(p.player) ? `<img class="row-avatar" src="${esc(getAvatar(p.player))}" alt="">` : ''}<span class="player-link" data-player="${esc(p.player)}">${esc(p.player)}</span></td>
+    <td>${p.percent}%</td>
+    <td class="completion-role"><span class="role ${getType(p)==='100%'?'verifier':getType(p)==='Лист-Процент'?'victor':''}">${esc(getType(p))}</span></td>
+    <td class="completion-points">${p.points.toLocaleString('ru-RU')}</td>
+  </tr>`).join('') : '<tr><td colspan="4" class="status">Нет прохождений</td></tr>';
+  attachLinks();
 }
 
 function renderProfile(name) {
@@ -500,6 +682,14 @@ function renderProfile(name) {
   const h = getHardest(name);
   const verified = progs.filter(p => p.role === 'verifier').length;
   const victored = progs.filter(p => p.role === 'victor').length;
+  const rank = playersData.slice().sort((a,b)=>b.points-a.points).findIndex(p=>p.name===name)+1;
+  const badges = [];
+  if (rank === 1) badges.push('<span class="badge gold">👑 #1</span>');
+  if (rank === 2) badges.push('<span class="badge silver">🥈 #2</span>');
+  if (rank === 3) badges.push('<span class="badge bronze">🥉 #3</span>');
+  if (verified > 0) badges.push(`<span class="badge verifier">🛡 Верифаер ${verified}</span>`);
+  if (victored > 0) badges.push(`<span class="badge victor">⚔ Виктор ${victored}</span>`);
+  if (h) badges.push(`<span class="badge accent">🔥 Хардест #${h.position}</span>`);
   return `
     <button class="back-btn" id="backBtn">← Назад</button>
     <div class="profile-header">
@@ -509,6 +699,7 @@ function renderProfile(name) {
       </div>
       <div class="profile-points">${player.points.toLocaleString('ru-RU')} очков</div>
     </div>
+    <div class="badges">${badges.join('')}</div>
     <div class="profile-stats">
       <div class="profile-stat"><div class="profile-stat-label">Хардест</div><div class="profile-stat-value accent">${h ? esc(h.name) + ' (#'+h.position+')' : '—'}</div></div>
       <div class="profile-stat"><div class="profile-stat-label">Верифаер</div><div class="profile-stat-value">${verified}</div></div>
@@ -533,14 +724,6 @@ function attachLinks() {
       if (el.dataset.level) { profileLevel = el.dataset.level; profilePlayer = null; render(); }
     });
   });
-  document.querySelectorAll('th[data-sort]').forEach(th => {
-    th.addEventListener('click', () => {
-      const col = th.dataset.sort;
-      if (sortCol === col) sortDir *= -1;
-      else { sortCol = col; sortDir = col === 'points' ? -1 : 1; }
-      render();
-    });
-  });
 }
 
 function render() {
@@ -554,10 +737,16 @@ function render() {
   if (profileLevel) {
     c.innerHTML = renderLevelProfile(profileLevel);
     document.getElementById('backBtn').addEventListener('click', () => { profileLevel = null; render(); });
+    const input = document.getElementById('completionSearch');
+    if (input) input.addEventListener('input', fillCompletionBody);
+    fillCompletionBody();
     attachLinks();
     return;
   }
-  c.innerHTML = currentTab === 'players' ? renderPlayers() : renderLevels();
+  if (currentTab === 'players') c.innerHTML = renderPlayers();
+  else if (currentTab === 'levels') c.innerHTML = renderLevels();
+  else if (currentTab === 'feed') c.innerHTML = renderFeed();
+  else if (currentTab === 'compare') c.innerHTML = renderCompare();
   attachLinks();
 }
 
@@ -595,9 +784,12 @@ async function init() {
           level: (r[1]||'').trim(),
           percent: r[2] ? String(r[2]).trim() : '',
           points: parseFloat(String(r[4]).replace(',','.')) || 0,
-          role
+          role,
+          date: r[6] ? String(r[6]).trim() : ''
         };
       });
+    updateStatsBar();
+    renderControls();
     render();
   } catch (e) {
     c.innerHTML = `<div class="error">Не удалось загрузить данные: ${esc(e.message)}</div>`;
@@ -609,9 +801,14 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
   t.classList.add('active');
   currentTab = t.dataset.tab;
   profilePlayer = null; profileLevel = null;
+  renderControls();
   render();
 }));
-document.getElementById('search').addEventListener('input', e => { searchQuery = e.target.value; render(); });
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  document.body.classList.toggle('light');
+  document.getElementById('themeBtn').textContent = document.body.classList.contains('light') ? '☀️' : '🌙';
+});
 
 init();
 </script>
