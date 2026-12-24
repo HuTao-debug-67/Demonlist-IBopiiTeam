@@ -262,6 +262,22 @@
   .verifier-role { display:inline-block; margin-top:8px; padding:3px 12px; border-radius:4px; background:rgba(255,204,77,.2); color:var(--accent); font-size:.7rem; font-weight:800; text-transform:uppercase; letter-spacing:1px; border:1px solid rgba(255,204,77,.4); }
   .verifier-avatar { width:72px; height:72px; border-radius:50%; object-fit:cover; border:3px solid var(--accent); box-shadow:0 0 25px rgba(255,204,77,.7); flex-shrink:0; position:relative; z-index:2; }
 
+  .video-btn {
+    display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:10px;
+    background:linear-gradient(90deg, var(--danger), var(--accent)); color:#1a0a0a;
+    text-decoration:none; font-weight:800; font-size:.9rem; text-transform:uppercase; letter-spacing:1px;
+    box-shadow:0 0 20px var(--danger-glow); transition:all .2s; margin-top:12px;
+    position:relative; z-index:2;
+  }
+  .video-btn:hover { transform:translateY(-2px); box-shadow:0 0 30px var(--danger-glow); }
+
+  .video-icon-link {
+    display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px;
+    border-radius:6px; background:var(--danger); color:#fff; text-decoration:none; font-size:.8rem;
+    margin-left:8px; vertical-align:middle; transition:all .2s;
+  }
+  .video-icon-link:hover { background:var(--accent); color:#1a0a0a; transform:scale(1.1); }
+
   .completions-title { font-size:1.1rem; font-weight:700; color:var(--text); margin-bottom:12px; padding-left:12px; border-left:3px solid var(--danger); text-transform:uppercase; letter-spacing:1px; }
   .completion-role { text-align:center; }
   .completion-points { text-align:right; font-weight:700; color:var(--accent); }
@@ -554,7 +570,6 @@ function renderFeed() {
     const q = feedSearchQuery.toLowerCase();
     data = data.filter(p => p.player.toLowerCase().includes(q) || p.level.toLowerCase().includes(q));
   }
-  // сортируем по дате (если есть), иначе по порядку строк (последние сверху)
   data.sort((a,b) => {
     if (a.date && b.date) return String(b.date).localeCompare(String(a.date));
     return 0;
@@ -647,11 +662,13 @@ function renderLevelProfile(name) {
       ${lvl.minPercent ? `<div style="text-align:right;position:relative;z-index:2;"><div style="font-size:.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;">Мин. %</div><div style="font-size:1.4rem;font-weight:800;color:var(--accent);">${esc(lvl.minPercent)}</div></div>` : ''}
     </div>
 
+    ${lvl.video ? `<a class="video-btn" href="${esc(lvl.video)}" target="_blank" rel="noopener">▶ Смотреть верификацию</a>` : ''}
+
     <div class="completions-title">Прохождения (${progs.length})</div>
     <input type="search" id="completionSearch" placeholder="Найти игрока..." style="width:100%;padding:10px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;color:var(--text);margin-bottom:12px;">
     <table><thead><tr>
       <th>Игрок</th><th>Процент</th><th style="text-align:center">Тип</th>
-      <th style="text-align:right">Очки</th>
+      <th style="text-align:right">Очки</th><th style="text-align:center">Видео</th>
     </tr></thead><tbody id="completionBody"></tbody></table>
   `;
 }
@@ -671,7 +688,8 @@ function fillCompletionBody() {
     <td>${p.percent}%</td>
     <td class="completion-role"><span class="role ${getType(p)==='100%'?'verifier':getType(p)==='Лист-Процент'?'victor':''}">${esc(getType(p))}</span></td>
     <td class="completion-points">${p.points.toLocaleString('ru-RU')}</td>
-  </tr>`).join('') : '<tr><td colspan="4" class="status">Нет прохождений</td></tr>';
+    <td style="text-align:center;">${p.video ? `<a class="video-icon-link" href="${esc(p.video)}" target="_blank" rel="noopener" title="Смотреть прохождение">▶</a>` : '—'}</td>
+  </tr>`).join('') : '<tr><td colspan="5" class="status">Нет прохождений</td></tr>';
   attachLinks();
 }
 
@@ -705,12 +723,13 @@ function renderProfile(name) {
       <div class="profile-stat"><div class="profile-stat-label">Верифаер</div><div class="profile-stat-value">${verified}</div></div>
       <div class="profile-stat"><div class="profile-stat-label">Виктор</div><div class="profile-stat-value">${victored}</div></div>
     </div>
-    <table><thead><tr><th>Уровень</th><th>Процент</th><th>Роль</th><th style="text-align:right">Очки</th></tr></thead>
+    <table><thead><tr><th>Уровень</th><th>Процент</th><th>Роль</th><th style="text-align:right">Очки</th><th style="text-align:center">Видео</th></tr></thead>
     <tbody>${progs.length ? progs.map((p,i)=>`<tr style="animation-delay:${0.1+i*0.03}s">
       <td><span class="level-link" data-level="${esc(p.level)}">${esc(p.level)}</span></td><td>${p.percent}%</td>
       <td>${p.role ? `<span class="role ${p.role}">${p.role === 'verifier' ? 'верифаер' : 'виктор'}</span>` : '—'}</td>
       <td class="points">${p.points.toLocaleString('ru-RU')}</td>
-    </tr>`).join('') : '<tr><td colspan="4" class="status">Нет прохождений</td></tr>'}</tbody></table>`;
+      <td style="text-align:center;">${p.video ? `<a class="video-icon-link" href="${esc(p.video)}" target="_blank" rel="noopener" title="Смотреть прохождение">▶</a>` : '—'}</td>
+    </tr>`).join('') : '<tr><td colspan="5" class="status">Нет прохождений</td></tr>'}</tbody></table>`;
 }
 
 function attachLinks() {
@@ -771,7 +790,8 @@ async function init() {
         name: r[1].trim(),
         points: parseFloat(String(r[2]).replace(',','.')) || 0,
         minPercent: r[3] ? String(r[3]).trim() : '',
-        verifier: r[4] ? String(r[4]).trim() : ''
+        verifier: r[4] ? String(r[4]).trim() : '',
+        video: r[5] ? String(r[5]).trim() : ''
       }));
     progressData = gr.slice(1).filter(r => r[0] && r[0].trim())
       .map(r => {
@@ -785,7 +805,8 @@ async function init() {
           percent: r[2] ? String(r[2]).trim() : '',
           points: parseFloat(String(r[4]).replace(',','.')) || 0,
           role,
-          date: r[6] ? String(r[6]).trim() : ''
+          date: r[6] ? String(r[6]).trim() : '',
+          video: r[7] ? String(r[7]).trim() : ''
         };
       });
     updateStatsBar();
