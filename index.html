@@ -886,7 +886,8 @@ function renderSubcontent() {
       if (!nick || !level) return alert('Заполни ник и уровень');
       const roleLabel = { verifier: 'Верифаер', victor: 'Виктор', percent: 'Процент' }[role];
       const content = `**📤 НОВАЯ ЗАЯВКА**\n**Ник:** ${nick}\n**Уровень:** ${level}\n**Роль:** ${roleLabel}\n**Процент:** ${percent||'—'}%\n**Энджоймент:** ${enjoyment||'—'}/10\n**Раф-раунд:** ${video||'—'}`;
-      await sendWebhook(WEBHOOK_REQUESTS, content);
+      const ok = await sendWebhook(WEBHOOK_REQUESTS, content);
+      if (!ok) return alert('Не удалось отправить заявку. Попробуй позже.');
       document.getElementById('fNick').value = '';
       document.getElementById('fLevel').value = '';
       document.getElementById('fCustomLevel').value = '';
@@ -906,7 +907,8 @@ function renderSubcontent() {
     document.getElementById('reportFormBtn').addEventListener('click', async () => {
       const text = document.getElementById('rText').value.trim();
       if (!text) return alert('Опиши ошибку');
-      await sendWebhook(WEBHOOK_REPORTS, `**⚠ ЖАЛОБА**\n${text}`);
+      const ok = await sendWebhook(WEBHOOK_REPORTS, `**⚠ ЖАЛОБА**\n${text}`);
+      if (!ok) return alert('Не удалось отправить жалобу.');
       document.getElementById('rText').value = '';
       alert('Жалоба отправлена!');
     });
@@ -921,7 +923,8 @@ function renderSubcontent() {
     document.getElementById('suggestFormBtn').addEventListener('click', async () => {
       const text = document.getElementById('sText').value.trim();
       if (!text) return alert('Опиши предложение');
-      await sendWebhook(WEBHOOK_REPORTS, `**💡 ПРЕДЛОЖЕНИЕ**\n${text}`);
+      const ok = await sendWebhook(WEBHOOK_REPORTS, `**💡 ПРЕДЛОЖЕНИЕ**\n${text}`);
+      if (!ok) return alert('Не удалось отправить предложение.');
       document.getElementById('sText').value = '';
       alert('Предложение отправлено!');
     });
@@ -929,21 +932,22 @@ function renderSubcontent() {
 }
 
 async function sendWebhook(url, content) {
+  const trimmed = content.length > 1900 ? content.slice(0, 1900) + '…' : content;
   const proxies = [
-    'https://corsproxy.io/?' + encodeURIComponent(url),
-    'https://api.allorigins.win/raw?url=' + encodeURIComponent(url)
+    'https://api.allorigins.win/raw?url=' + encodeURIComponent(url),
+    'https://corsproxy.io/?' + encodeURIComponent(url)
   ];
   for (const proxied of proxies) {
     try {
       const res = await fetch(proxied, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content })
+        body: JSON.stringify({ content: trimmed })
       });
-      if (res.ok) return;
+      if (res.ok) return true;
     } catch(e) {}
   }
-  alert('Не удалось отправить. Проверь соединение или попробуй позже.');
+  return false;
 }
 
 function attachLinks() {
