@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Demonlist Leaderboard</title>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <style>
   :root {
     --bg:#0a0a0f; --bg-card:#14141c; --bg-hover:#1e1e2a;
@@ -52,12 +53,14 @@
   .stats-bar { display:flex; gap:20px; justify-content:center; margin-top:12px; flex-wrap:wrap; font-size:.85rem; color:var(--text-dim); }
   .stats-bar b { color:var(--accent); font-weight:700; }
 
-  .theme-btn {
-    position:absolute; top:24px; right:0; background:var(--bg-card); border:1px solid var(--border);
+  .header-btns { position:absolute; top:24px; right:0; display:flex; gap:8px; z-index:5; }
+  .theme-btn, .refresh-btn {
+    background:var(--bg-card); border:1px solid var(--border);
     color:var(--text); width:40px; height:40px; border-radius:50%; cursor:pointer; font-size:1.1rem;
-    transition:all .2s; z-index:5;
+    transition:all .2s; display:inline-flex; align-items:center; justify-content:center;
   }
-  .theme-btn:hover { border-color:var(--accent); transform:rotate(20deg); }
+  .theme-btn:hover, .refresh-btn:hover { border-color:var(--accent); transform:rotate(20deg); }
+  .refresh-btn:hover { transform:rotate(180deg); }
 
   .tabs { display:flex; gap:4px; margin-bottom:20px; border-bottom:1px solid var(--border); animation: fadeIn .8s ease .2s both; flex-wrap:wrap; }
   .tab { padding:12px 22px; background:none; border:none; color:var(--text-dim); font-size:1rem; cursor:pointer; border-bottom:2px solid transparent; transition:all .2s; font-weight:500; position:relative; }
@@ -72,12 +75,14 @@
   }
   input[type="search"]:focus, select:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,204,77,.1); }
   select { cursor:pointer; max-width:220px; }
-  .filter-btn {
+  .filter-btn, .export-btn {
     padding:10px 16px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px;
     color:var(--text); font-size:.9rem; cursor:pointer; transition:all .2s; white-space:nowrap;
   }
-  .filter-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .filter-btn:hover, .export-btn:hover { border-color:var(--accent); color:var(--accent); }
   .filter-btn.active { background:var(--accent); color:#1a0a0a; border-color:var(--accent); font-weight:700; }
+  .export-btn { background:linear-gradient(90deg, var(--danger), var(--accent)); color:#1a0a0a; border:none; font-weight:700; }
+  .export-btn:hover { color:#1a0a0a; box-shadow:0 0 20px var(--danger-glow); }
 
   .podium { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px; align-items:end; }
   .podium-card { position:relative; border-radius:16px; padding:24px 16px 20px; text-align:center; background:var(--bg-card); border:2px solid var(--border); transition:all .4s cubic-bezier(.2,.8,.2,1); overflow:hidden; animation: fadeInUp .7s ease both; }
@@ -285,6 +290,16 @@
   .compare-selects { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px; }
   .compare-vs { text-align:center; color:var(--accent); font-weight:800; font-size:1.2rem; margin-bottom:12px; }
 
+  .hall-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:20px; }
+  .hall-block { background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:20px; animation: fadeInUp .6s ease both; }
+  .hall-block h3 { color:var(--accent); font-size:1.1rem; margin-bottom:14px; text-transform:uppercase; letter-spacing:1px; display:flex; align-items:center; gap:8px; }
+  .hall-list { list-style:none; }
+  .hall-list li { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:.92rem; }
+  .hall-list li:last-child { border-bottom:none; }
+  .hall-rank { font-weight:800; color:var(--accent); width:30px; }
+  .hall-name { flex:1; }
+  .hall-val { color:var(--text-dim); font-weight:600; font-variant-numeric:tabular-nums; }
+
   @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
   @keyframes fadeInDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
   @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
@@ -302,7 +317,8 @@
     .lv-points-big { text-align:left; }
     .verifier-frame { flex-direction:column; text-align:center; }
     .compare-selects { grid-template-columns:1fr; }
-    .theme-btn { top:8px; right:8px; }
+    .header-btns { top:8px; right:8px; }
+    .hall-grid { grid-template-columns:1fr; }
   }
 </style>
 </head>
@@ -313,11 +329,15 @@
     <h1>Demonlist</h1>
     <p class="subtitle">Leaderboard</p>
     <div class="stats-bar" id="statsBar"></div>
-    <button class="theme-btn" id="themeBtn" title="Переключить тему">🌙</button>
+    <div class="header-btns">
+      <button class="refresh-btn" id="refreshBtn" title="Обновить данные">🔄</button>
+      <button class="theme-btn" id="themeBtn" title="Переключить тему">🌙</button>
+    </div>
   </header>
   <div class="tabs">
     <button class="tab" data-tab="players">Игроки</button>
     <button class="tab" data-tab="levels">Уровни</button>
+    <button class="tab" data-tab="hall">Зал славы</button>
     <button class="tab" data-tab="feed">Лента</button>
     <button class="tab" data-tab="compare">Сравнить</button>
   </div>
@@ -368,11 +388,7 @@ function loadState() {
     if (s.profileLevel) profileLevel = s.profileLevel;
     if (typeof s.compareA === 'string') compareA = s.compareA;
     if (typeof s.compareB === 'string') compareB = s.compareB;
-    if (s.theme === 'light') {
-      document.body.classList.add('light');
-      const btn = document.getElementById('themeBtn');
-      if (btn) btn.textContent = '☀️';
-    }
+    if (s.theme === 'light') document.body.classList.add('light');
   } catch(e) {}
 }
 
@@ -420,6 +436,15 @@ function getVerifiers(levelName) {
     }
   }
   return list;
+}
+
+function getPassedCount(levelName) {
+  const target = norm(levelName);
+  let c = 0;
+  for (const p of progressData) {
+    if (norm(p.level) === target && String(p.percent).trim() === '100') c++;
+  }
+  return c;
 }
 
 function getHardest(playerName) {
@@ -477,8 +502,12 @@ function updateStatsBar() {
 function renderControls() {
   const c = document.getElementById('controls');
   if (currentTab === 'players') {
-    c.innerHTML = `<input type="search" id="searchInput" placeholder="Поиск по нику..." value="${esc(searchQuery)}">`;
+    c.innerHTML = `
+      <input type="search" id="searchInput" placeholder="Поиск по нику..." value="${esc(searchQuery)}">
+      <button class="export-btn" id="exportBtn">📸 Скачать рейтинг картинкой</button>
+    `;
     document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; saveState(); render(); });
+    document.getElementById('exportBtn').addEventListener('click', exportRankingPNG);
   } else if (currentTab === 'levels') {
     c.innerHTML = `
       <input type="search" id="levelSearchInput" placeholder="Поиск по уровню..." value="${esc(levelSearchQuery)}">
@@ -486,6 +515,7 @@ function renderControls() {
         <option value="position" ${levelSortCol==='position'?'selected':''}>Сортировка: позиция</option>
         <option value="points" ${levelSortCol==='points'?'selected':''}>Сортировка: очки</option>
         <option value="minPercent" ${levelSortCol==='minPercent'?'selected':''}>Сортировка: мин. %</option>
+        <option value="passed" ${levelSortCol==='passed'?'selected':''}>Сортировка: прошло</option>
       </select>
       <button class="filter-btn ${onlyVerified?'active':''}" id="verifiedFilter">Только с верифаером</button>
     `;
@@ -513,6 +543,8 @@ function renderControls() {
     document.getElementById('compareB').value = compareB;
     document.getElementById('compareA').addEventListener('change', e => { compareA = e.target.value; saveState(); render(); });
     document.getElementById('compareB').addEventListener('change', e => { compareB = e.target.value; saveState(); render(); });
+  } else if (currentTab === 'hall') {
+    c.innerHTML = '';
   }
 }
 
@@ -537,9 +569,9 @@ function renderPlayers() {
       </div>`;
     }).join('') + '</div>';
   }
-  html += `<table><thead><tr>
-    <th>#</th><th>Игрок</th>
-    <th style="text-align:right">Очки</th>
+  html += `<table id="playersTable"><thead><tr>
+    <th data-sort="rank">#</th><th data-sort="name">Игрок</th>
+    <th data-sort="points" style="text-align:right">Очки</th>
   </tr></thead><tbody>${rest.map((p,i)=>{
     const r = i+4; const h = getHardest(p.name);
     return `<tr style="animation-delay:${0.4 + i*0.02}s"><td class="rank">${r}</td>
@@ -557,6 +589,7 @@ function renderLevels() {
   if (levelSortCol === 'position') data.sort((a,b) => (a.position-b.position)*levelSortDir);
   else if (levelSortCol === 'points') data.sort((a,b) => (a.points-b.points)*levelSortDir);
   else if (levelSortCol === 'minPercent') data.sort((a,b) => String(a.minPercent).localeCompare(String(b.minPercent))*levelSortDir);
+  else if (levelSortCol === 'passed') data.sort((a,b) => getPassedCount(a.name) - getPassedCount(b.name));
   if (!data.length) return '<div class="status">Нет данных</div>';
   const podium = data.slice(0, 3), rest = data.slice(3);
   const medals = ['👑', '🥈', '🥉'], labels = ['1 место', '2 место', '3 место'], ribbons = ['LEGEND', 'ELITE', 'MASTER'];
@@ -573,6 +606,7 @@ function renderLevels() {
         <div class="level-points">${l.points.toLocaleString('ru-RU')}</div>
         <div class="level-verifier">Верифаер: <b>${esc(vt)}</b></div>
         ${l.minPercent ? `<div class="level-minpercent">Мин. %: ${esc(l.minPercent)}</div>` : ''}
+        <div class="level-minpercent">Прошло: ${getPassedCount(l.name)}</div>
       </div>`;
     }).join('') + '</div>';
   }
@@ -581,6 +615,7 @@ function renderLevels() {
     <th style="text-align:right">Очки за 100%</th>
     <th style="text-align:right">Мин. %</th>
     <th>Верифаер</th>
+    <th style="text-align:right">Прошло</th>
   </tr></thead><tbody>${rest.map((l,i)=>{
     const vs = getVerifiers(l.name);
     const vt = vs.length ? vs.join(', ') : (l.verifier || '—');
@@ -590,9 +625,42 @@ function renderLevels() {
     <td class="points">${l.points.toLocaleString('ru-RU')}</td>
     <td style="text-align:right;color:var(--text-dim)">${l.minPercent || '—'}</td>
     <td class="verifier-cell">${esc(vt)}</td>
+    <td style="text-align:right;color:var(--text-dim)">${getPassedCount(l.name)}</td>
   </tr>`;
   }).join('')}</tbody></table>`;
   return html;
+}
+
+function renderHall() {
+  const topPlayers = [...playersData].sort((a,b)=>b.points-a.points).slice(0,10);
+  const topLevels = [...levelsData].sort((a,b)=>b.points-a.points).slice(0,10);
+  const verifierCounts = {};
+  for (const p of progressData) {
+    if (p.role === 'verifier') verifierCounts[p.player] = (verifierCounts[p.player]||0)+1;
+  }
+  const topVerifiers = Object.entries(verifierCounts).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const victorCounts = {};
+  for (const p of progressData) {
+    if (p.role === 'victor') victorCounts[p.player] = (victorCounts[p.player]||0)+1;
+  }
+  const topVictors = Object.entries(victorCounts).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const mostPassed = [...levelsData].map(l=>({name:l.name, cnt:getPassedCount(l.name), pos:l.position})).sort((a,b)=>b.cnt-a.cnt).slice(0,10);
+  const block = (title, icon, items, valFn, linkFn) => `
+    <div class="hall-block">
+      <h3>${icon} ${title}</h3>
+      <ul class="hall-list">${items.map((it,i)=>`<li>
+        <span class="hall-rank">${i+1}</span>
+        <span class="hall-name">${linkFn ? `<span class="player-link" data-player="${esc(linkFn(it))}">${esc(valFn(it).name)}</span>` : esc(valFn(it).name)}</span>
+        <span class="hall-val">${valFn(it).val}</span>
+      </li>`).join('')}</ul>
+    </div>`;
+  return `<div class="hall-grid">
+    ${block('Топ игроков', '🏆', topPlayers, p=>({name:p.name, val:p.points.toLocaleString('ru-RU')}), p=>p.name)}
+    ${block('Топ уровней', '💀', topLevels, l=>({name:l.name, val:l.points.toLocaleString('ru-RU')}))}
+    ${block('Больше всех верифаеров', '🛡', topVerifiers, ([n,c])=>({name:n, val:c}), ([n])=>n)}
+    ${block('Больше всех викторов', '⚔', topVictors, ([n,c])=>({name:n, val:c}), ([n])=>n)}
+    ${block('Самые проходимые', '✅', mostPassed, m=>({name:m.name, val:m.cnt+' прохождений'}))}
+  </div>`;
 }
 
 function renderFeed() {
@@ -772,6 +840,15 @@ function attachLinks() {
       if (el.dataset.level) { profileLevel = el.dataset.level; profilePlayer = null; saveState(); render(); }
     });
   });
+  document.querySelectorAll('th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.sort;
+      if (col === 'rank') return;
+      if (sortCol === col) sortDir *= -1;
+      else { sortCol = col; sortDir = col === 'points' ? -1 : 1; }
+      saveState(); render();
+    });
+  });
 }
 
 function render() {
@@ -793,14 +870,29 @@ function render() {
   }
   if (currentTab === 'players') c.innerHTML = renderPlayers();
   else if (currentTab === 'levels') c.innerHTML = renderLevels();
+  else if (currentTab === 'hall') c.innerHTML = renderHall();
   else if (currentTab === 'feed') c.innerHTML = renderFeed();
   else if (currentTab === 'compare') c.innerHTML = renderCompare();
   attachLinks();
 }
 
-async function init() {
+async function exportRankingPNG() {
+  const el = document.getElementById('content');
+  if (!el) return;
+  try {
+    const canvas = await html2canvas(el, { backgroundColor: getComputedStyle(document.body).backgroundColor || '#0a0a0f', scale: 2, useCORS: true });
+    const link = document.createElement('a');
+    link.download = 'demonlist-ranking.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch (e) {
+    alert('Не удалось создать картинку: ' + e.message);
+  }
+}
+
+async function reloadData() {
   const c = document.getElementById('content');
-  c.innerHTML = '<div class="status">Загрузка...</div>';
+  c.innerHTML = '<div class="status">Обновление...</div>';
   try {
     const [pr, lr, gr] = await Promise.all([
       loadCSV(PLAYERS_CSV_URL),
@@ -846,6 +938,16 @@ async function init() {
   }
 }
 
+async function init() {
+  loadState();
+  initParticles();
+  document.querySelectorAll('.tab').forEach(t => {
+    if (t.dataset.tab === currentTab) t.classList.add('active');
+  });
+  if (document.body.classList.contains('light')) document.getElementById('themeBtn').textContent = '☀️';
+  await reloadData();
+}
+
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
   t.classList.add('active');
@@ -862,14 +964,8 @@ document.getElementById('themeBtn').addEventListener('click', () => {
   saveState();
 });
 
-loadState();
-if (document.body.classList.contains('light')) {
-  document.getElementById('themeBtn').textContent = '☀️';
-}
-document.querySelectorAll('.tab').forEach(t => {
-  if (t.dataset.tab === currentTab) t.classList.add('active');
-});
-initParticles();
+document.getElementById('refreshBtn').addEventListener('click', () => reloadData());
+
 init();
 </script>
 </body>
