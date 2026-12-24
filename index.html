@@ -217,7 +217,6 @@
   .next-chip { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:8px; background:var(--bg-hover); border:1px solid var(--border); font-size:.85rem; cursor:pointer; transition:all .2s; }
   .next-chip:hover { border-color:var(--accent); color:var(--accent); }
   .next-chip b { color:var(--danger); }
-
   .form-block { background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:24px; max-width:600px; margin:0 auto; }
   .form-block h2 { color:var(--accent); margin-bottom:16px; font-size:1.3rem; text-transform:uppercase; letter-spacing:1px; }
   .form-row { margin-bottom:14px; display:flex; flex-direction:column; gap:6px; }
@@ -227,7 +226,6 @@
   .form-submit { background:linear-gradient(90deg, var(--danger), var(--accent)); color:#1a0a0a; border:none; padding:12px 24px; border-radius:10px; font-weight:800; font-size:1rem; cursor:pointer; text-transform:uppercase; letter-spacing:1px; transition:all .2s; width:100%; margin-top:8px; }
   .form-submit:hover { box-shadow:0 0 25px var(--danger-glow); }
   .form-submit:disabled { opacity:.5; cursor:not-allowed; }
-
   @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
   @keyframes fadeInDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
   @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
@@ -887,7 +885,7 @@ function renderSubcontent() {
       const enjoyment = document.getElementById('fEnjoyment').value.trim();
       if (!nick || !level) return alert('Заполни ник и уровень');
       const roleLabel = { verifier: 'Верифаер', victor: 'Виктор', percent: 'Процент' }[role];
-      const content = `**📤 НОВАЯ ЗАЯВКА**\n**Ник:** ${nick}\n**Уровень:** ${level}\n**Роль:** ${roleLabel}\n**Процент:** ${percent||'—'}%\n**Энджоймент:** ${enjoyment||'—'}/10\n**Раф-раунд:** ${video||'—'}\n**От:** <@${interactionUser}>`;
+      const content = `**📤 НОВАЯ ЗАЯВКА**\n**Ник:** ${nick}\n**Уровень:** ${level}\n**Роль:** ${roleLabel}\n**Процент:** ${percent||'—'}%\n**Энджоймент:** ${enjoyment||'—'}/10\n**Раф-раунд:** ${video||'—'}`;
       await sendWebhook(WEBHOOK_REQUESTS, content);
       document.getElementById('fNick').value = '';
       document.getElementById('fLevel').value = '';
@@ -931,11 +929,21 @@ function renderSubcontent() {
 }
 
 async function sendWebhook(url, content) {
-  await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ content })
-  });
+  const proxies = [
+    'https://corsproxy.io/?' + encodeURIComponent(url),
+    'https://api.allorigins.win/raw?url=' + encodeURIComponent(url)
+  ];
+  for (const proxied of proxies) {
+    try {
+      const res = await fetch(proxied, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content })
+      });
+      if (res.ok) return;
+    } catch(e) {}
+  }
+  alert('Не удалось отправить. Проверь соединение или попробуй позже.');
 }
 
 function attachLinks() {
