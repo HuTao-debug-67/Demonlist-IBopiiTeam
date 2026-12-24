@@ -933,7 +933,7 @@ function renderSubcontent() {
 
 async function sendWebhook(url, content) {
   const isRequests = url === WEBHOOK_REQUESTS;
-  const endpoint = isRequests ? 'http://localhost:3000/submit' : 'http://localhost:3000/report';
+  const endpoint = isRequests ? 'https://bot-jaunty-coastline-7266.fly.dev/submit' : 'https://bot-jaunty-coastline-7266.fly.dev/report';
   try {
     const res = await fetch(endpoint, {
       method: 'POST',
