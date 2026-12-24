@@ -43,10 +43,12 @@
   header::after { content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:80px; height:2px; background:linear-gradient(90deg,transparent,var(--accent),transparent); animation: lineGrow 1.2s ease; }
   @keyframes lineGrow { from { width:0; opacity:0; } to { width:80px; opacity:1; } }
 
-  /* === ХУ ТАО НА ЛИНИИ (по центру, сидит на линии) === */
+  /* === ХУ ТАО ПОД ШАПКОЙ, НА ЛИНИИ === */
   .hu-tao-wrap {
-    position:absolute; bottom:-40px; left:50%; transform:translateX(-50%);
-    z-index:10; pointer-events:none;
+    display:flex; justify-content:center; align-items:flex-end;
+    margin-top:-56px; margin-bottom:10px;
+    height:120px; position:relative; z-index:10;
+    pointer-events:none;
   }
   .hu-tao {
     height:160px; width:auto; display:block;
@@ -273,14 +275,16 @@
     <h1>Демонлист сервера</h1>
     <p class="subtitle">Таблица рекордов</p>
     <div class="stats-bar" id="statsBar"></div>
-    <div class="hu-tao-wrap">
-      <img class="hu-tao" src="hutao.png" alt="Hu Tao">
-    </div>
     <div class="header-btns">
       <button class="refresh-btn" id="refreshBtn" title="Обновить данные">🔄</button>
       <button class="theme-btn" id="themeBtn" title="Переключить тему">🌙</button>
     </div>
   </header>
+
+  <div class="hu-tao-wrap">
+    <img class="hu-tao" src="hutao.png" alt="Hu Tao">
+  </div>
+
   <div class="tabs">
     <button class="tab" data-tab="players">Игроки</button>
     <button class="tab" data-tab="levels">Уровни</button>
