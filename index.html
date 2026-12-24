@@ -289,19 +289,10 @@ let compareA = '', compareB = '';
 let levelDifficultyFilter = '';
 let levelTagFilter = '';
 
-function norm(s) {
-  return String(s || '').trim().toLowerCase().replace(/[.,!?]+$/,'').trim();
-}
+function norm(s) { return String(s || '').trim().toLowerCase().replace(/[.,!?]+$/,'').trim(); }
+
 function saveState() {
-  try {
-    localStorage.setItem('demonlistState', JSON.stringify({
-      currentTab, sortCol, sortDir, levelSortCol, levelSortDir, onlyVerified,
-      searchQuery, levelSearchQuery, feedSearchQuery,
-      profilePlayer, profileLevel, compareA, compareB,
-      levelDifficultyFilter, levelTagFilter,
-      theme: document.body.classList.contains('light') ? 'light' : 'dark'
-    }));
-  } catch(e) {}
+  try { localStorage.setItem('demonlistState', JSON.stringify({ currentTab, sortCol, sortDir, levelSortCol, levelSortDir, onlyVerified, searchQuery, levelSearchQuery, feedSearchQuery, profilePlayer, profileLevel, compareA, compareB, levelDifficultyFilter, levelTagFilter, theme: document.body.classList.contains('light') ? 'light' : 'dark' })); } catch(e) {}
 }
 function loadState() {
   try {
@@ -324,6 +315,7 @@ function loadState() {
     if (s.theme === 'light') document.body.classList.add('light');
   } catch(e) {}
 }
+
 function initParticles() {
   const container = document.getElementById('particles');
   for (let i = 0; i < 30; i++) {
@@ -338,6 +330,7 @@ function initParticles() {
     container.appendChild(p);
   }
 }
+
 function parseCSV(text) {
   const rows = []; let row = []; let field = ''; let inQ = false;
   for (let i = 0; i < text.length; i++) {
@@ -348,12 +341,14 @@ function parseCSV(text) {
   if (field !== '' || row.length) { row.push(field); rows.push(row); }
   return rows;
 }
+
 async function loadCSV(url) {
   const sep = url.includes('?') ? '&' : '?';
   const res = await fetch(url + sep + '_cb=' + Date.now());
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return parseCSV(await res.text());
 }
+
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 function getVerifiers(levelName) {
@@ -364,6 +359,7 @@ function getVerifiers(levelName) {
   }
   return list;
 }
+
 function getPassedCount(levelName) {
   const target = norm(levelName);
   let c = 0;
@@ -372,6 +368,7 @@ function getPassedCount(levelName) {
   }
   return c;
 }
+
 function getHardest(playerName) {
   const progs = progressData.filter(p => p.player === playerName && String(p.percent).trim() === '100');
   if (!progs.length) return null;
@@ -383,6 +380,7 @@ function getHardest(playerName) {
   }
   return best;
 }
+
 function isListPercentValid(percent, levelName) {
   const lvl = levelsData.find(l => norm(l.name) === norm(levelName));
   if (!lvl || !lvl.minPercent) return false;
@@ -402,24 +400,29 @@ function isListPercentValid(percent, levelName) {
   }
   return false;
 }
+
 function getType(p) {
   if (String(p.percent).trim() === '100') return '100%';
   if (isListPercentValid(p.percent, p.level)) return 'Лист-Процент';
   return 'Не зачёт';
 }
+
 function getAvatar(playerName) {
   const p = playersData.find(x => x.name === playerName);
   return p ? p.avatar : '';
 }
+
 function getPlayerRank(name) {
   const sorted = [...playersData].sort((a,b)=>b.points-a.points);
   return sorted.findIndex(p=>p.name===name)+1;
 }
+
 function getPrevPlayer(name) {
   const sorted = [...playersData].sort((a,b)=>b.points-a.points);
   const i = sorted.findIndex(p=>p.name===name);
   return i > 0 ? sorted[i-1] : null;
 }
+
 function getSimilarPlayers(name) {
   const myLevels = new Set(progressData.filter(p=>p.player===name).map(p=>norm(p.level)));
   const counts = {};
@@ -430,6 +433,7 @@ function getSimilarPlayers(name) {
   }
   return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,c])=>({name:n, common:c}));
 }
+
 function updateStatsBar() {
   const bar = document.getElementById('statsBar');
   if (!bar) return;
@@ -514,10 +518,19 @@ function renderPlayers() {
   const podium = data.slice(0, 3), rest = data.slice(3);
   const medals = ['👑', '🥈', '🥉'], labels = ['1 место', '2 место', '3 место'], ribbons = ['ЛЕГЕНДА', 'ЭЛИТА', 'МАСТЕР'];
   let html = '';
+
+  // «Кто следующий?» — только уровни, где есть верифаер и больше никто не прошёл 100%
   if (!searchQuery) {
-    const nextLevels = levelsData.filter(l => getPassedCount(l.name) === 0).slice(0, 8);
+    let nextLevels = levelsData.filter(l => {
+      const progs = progressData.filter(p => norm(p.level) === norm(l.name));
+      const verifiers = progs.filter(p => p.role === 'verifier');
+      const others = progs.filter(p => p.role !== 'verifier' && String(p.percent).trim() === '100');
+      return verifiers.length > 0 && others.length === 0;
+    }).slice(0, 8);
+    if (!nextLevels.length) nextLevels = levelsData.filter(l => getPassedCount(l.name) === 0).slice(0, 8);
+    if (!nextLevels.length) nextLevels = levelsData.slice(0, 8);
     if (nextLevels.length) {
-      html += `<div class="next-block"><h3>🔥 Кто следующий? (уровни без 100%)</h3><div class="next-list">${nextLevels.map(l => `<span class="next-chip" data-level="${esc(l.name)}"><b>#${l.position}</b> ${esc(l.name)}</span>`).join('')}</div></div>`;
+      html += `<div class="next-block"><h3>🔥 Кто следующий? (только верифаер)</h3><div class="next-list">${nextLevels.map(l => `<span class="next-chip" data-level="${esc(l.name)}"><b>#${l.position}</b> ${esc(l.name)}</span>`).join('')}</div></div>`;
     }
     html += '<div class="podium">' + podium.map((p, i) => {
       const h = getHardest(p.name);
@@ -627,7 +640,6 @@ function renderHall() {
   const topVictors = Object.entries(victorCounts).sort((a,b)=>b[1]-a[1]).slice(0,10);
   const mostPassed = [...levelsData].map(l=>({name:l.name, cnt:getPassedCount(l.name)})).sort((a,b)=>b.cnt-a.cnt).slice(0,10);
 
-  // Уровни в зале славы — кликабельные
   const blockLevels = (title, icon, items) => `
     <div class="hall-block">
       <h3>${icon} ${title}</h3>
